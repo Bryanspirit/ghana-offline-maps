@@ -1,0 +1,6 @@
+[out:json][timeout:180];
+area["ISO3166-1"="GH"][admin_level=2]->.gh;
+(
+  node(area.gh)[place~"^(city|town|village|suburb|neighbourhood|hamlet|quarter)$"][name];
+);
+out qt;

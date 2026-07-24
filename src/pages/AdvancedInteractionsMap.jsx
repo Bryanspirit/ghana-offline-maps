@@ -1,9 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMapboxGl } from "../contexts/GlobalMapContext";
 import { GH_GEOLOCATION } from "../utils/key_geocodes";
 import { FaHamburger } from "react-icons/fa";
 import DistrictsData from "../geoData/District_272.json"
 import EarthquakesData from "../geoData/earthquakes.geojson?url"
+import ghRegionsData from "../geoData/gh-regions.json";
 import { buildOfflineStyle } from "../utils/offlineStyle";
 import { add3DBuildings } from "../utils/add3DBuildings";
 import { PitchToggleControl } from "../utils/pitchToggleControl";
@@ -12,12 +13,7 @@ import { ADVANCED_LEGEND } from "../components/legendPresets";
 
 const AdvancedInteractionsMap = () => {
   const mapboxgl = useMapboxGl();
-  const mapRef = useRef(null);
-  const mapContainerRef = useRef(null);
-
-  let quakeId = null;
-  let districtId = null;
-
+  const [activeOverlay, setActiveOverlay] = useState(null);
 
   const addLayer = () => {
         if (!mapRef.current) return;
@@ -113,6 +109,20 @@ const fadeLayerInOut = () => {
     mapRef.current.setStyle(buildOfflineStyle(flavor));
   }
 
+  // Clear GSS Overlay
+  const clearGssOverlay = () => {
+    if (mapRef.current) {
+      if (mapRef.current.getLayer('gh-regions-overlay-layer')) {
+        mapRef.current.removeLayer('gh-regions-overlay-layer');
+      }
+      if (mapRef.current.getSource('gh-regions-overlay-src')) {
+        mapRef.current.removeSource('gh-regions-overlay-src');
+      }
+    }
+    localStorage.removeItem('overlayGssData');
+    setActiveOverlay(null);
+  };
+
   useEffect(() => {
     if (mapRef.current) return;
 
@@ -146,6 +156,83 @@ const fadeLayerInOut = () => {
           data: DistrictsData,
           generateId: true
         });
+
+        // Add Active GSS Overlay if present
+        const savedOverlay = localStorage.getItem('overlayGssData');
+        if (savedOverlay) {
+          try {
+            const parsed = JSON.parse(savedOverlay);
+            const { queryResults } = parsed;
+            setActiveOverlay(parsed);
+
+            const dimensions = queryResults.dimension;
+            if (dimensions) {
+              const regionKey = Object.keys(dimensions).find(key => key.toLowerCase() === 'region');
+              if (regionKey) {
+                const regionDim = dimensions[regionKey];
+                const categoryLabels = regionDim.category?.label || {};
+                const categoryIndex = regionDim.category?.index || {};
+                
+                const dimensionOrder = queryResults.id || [];
+                const regionDimensionIdx = dimensionOrder.indexOf(regionKey);
+
+                if (regionDimensionIdx !== -1) {
+                  const sizes = queryResults.size || [];
+                  const stride = sizes.slice(regionDimensionIdx + 1).reduce((a, b) => a * b, 1);
+
+                  const parsedData = [];
+                  Object.keys(categoryLabels).forEach((key) => {
+                    const regionLabel = categoryLabels[key];
+                    const valIdx = categoryIndex[key] * stride;
+                    const val = queryResults.value?.[valIdx];
+                    if (val !== undefined && val !== null) {
+                      parsedData.push({ regionLabel, val });
+                    }
+                  });
+
+                  const values = parsedData.map(d => d.val);
+                  const minVal = Math.min(...values);
+                  const maxVal = Math.max(...values);
+                  const valRange = maxVal - minVal || 1;
+
+                  const getColor = (value) => {
+                    const pct = (value - minVal) / valRange;
+                    if (pct < 0.2) return '#1e3a8a'; // Deep blue
+                    if (pct < 0.4) return '#2563eb'; // Medium blue
+                    if (pct < 0.6) return '#3b82f6'; // Bright blue
+                    if (pct < 0.8) return '#06b6d4'; // Cyan
+                    return '#22d3ee'; // Light cyan
+                  };
+
+                  mapRef.current.addSource('gh-regions-overlay-src', {
+                    type: 'geojson',
+                    data: ghRegionsData
+                  });
+
+                  const matchExpression = ['match', ['get', 'name']];
+                  parsedData.forEach(({ regionLabel, val }) => {
+                    const matchName = regionLabel.replace(' Region', '');
+                    matchExpression.push(matchName, getColor(val));
+                  });
+                  matchExpression.push('rgba(0,0,0,0)');
+
+                  mapRef.current.addLayer({
+                    id: 'gh-regions-overlay-layer',
+                    type: 'fill',
+                    source: 'gh-regions-overlay-src',
+                    paint: {
+                      'fill-color': matchExpression,
+                      'fill-opacity': 0.7,
+                      'fill-outline-color': '#0284c7'
+                    }
+                  });
+                }
+              }
+            }
+          } catch (err) {
+            console.error('Failed to parse saved GSS overlay:', err);
+          }
+        }
 
         mapRef.current.addLayer({
             id: 'earthquake-layer',
@@ -313,10 +400,24 @@ const fadeLayerInOut = () => {
       </div>
       <div className="w-1/2 relative">
         <div className="map-container h-full w-full" ref={mapContainerRef}></div>
+        {activeOverlay && (
+          <div className="absolute top-4 left-4 bg-slate-900/95 border border-cyan-500/30 text-slate-100 p-4 rounded-xl shadow-2xl z-[999] max-w-sm">
+            <span className="text-[10px] font-bold text-cyan-400 uppercase tracking-widest block">Active GSS Data Overlay</span>
+            <span className="text-xs font-semibold text-slate-200 mt-1 block leading-tight">{activeOverlay.queryResults.label}</span>
+            <div className="mt-3 flex gap-2">
+              <button 
+                onClick={clearGssOverlay} 
+                className="bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 text-red-400 text-[10px] font-bold py-1 px-3 rounded-lg transition-all"
+              >
+                ✕ Clear Overlay
+              </button>
+            </div>
+          </div>
+        )}
         <MapLegend groups={ADVANCED_LEGEND} />
       </div>
     </div>
-  )
-}
+  );
+};
 
 export default AdvancedInteractionsMap

@@ -1,5 +1,5 @@
 import { createBrowserRouter, RouterProvider, useRouteError } from "react-router-dom"
-import { AdvancedInteractionsMap, AppLayout, BasicInteractionsMap, GeneralPurposeMap, LandingPage, LayeredLayers, MapboxLayersMap } from "./pages";
+import { AdvancedInteractionsMap, AppLayout, BasicInteractionsMap, GeneralPurposeMap, LandingPage, LayeredLayers, MapboxLayersMap, GssStatsDashboard } from "./pages";
 
 const RouteErrorPage = () => {
   const error = useRouteError();
@@ -45,6 +45,10 @@ const mapRouter = createBrowserRouter([
       {
         path: "/mapbox-layered-layers-map",
         element: <LayeredLayers />
+      },
+      {
+        path: "/gss-stats",
+        element: <GssStatsDashboard />
       },
     ]
   },

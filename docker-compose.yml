@@ -1,0 +1,26 @@
+services:
+  # Development Service: Uses Vite dev server with Hot Module Replacement (HMR)
+  frontend-dev:
+    build:
+      context: .
+      target: builder
+    command: npm run dev -- --host 0.0.0.0 --force
+    ports:
+      - "38291:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      # Ensure Vite hot-reloading works properly inside Docker on Windows/WSL
+      - WATCHPACK_POLLING=true
+
+  # Production Service: Builds the app and serves it via Nginx
+  frontend-prod:
+    build:
+      context: .
+      target: production
+    ports:
+      - "38292:80"
+    environment:
+      - NODE_ENV=production

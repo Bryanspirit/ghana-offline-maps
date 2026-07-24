@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { to: '/advanced-interactions-map', label: 'Advanced' },
   { to: '/mapbox-layers-map', label: 'Layers' },
   { to: '/mapbox-layered-layers-map', label: 'Layered' },
+  { to: '/gss-stats', label: 'GSS Stats' },
 ];
 
 const desktopLink = ({ isActive }) =>

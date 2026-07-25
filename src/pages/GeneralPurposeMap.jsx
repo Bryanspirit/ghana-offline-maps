@@ -1,18 +1,29 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMapboxGl } from "../contexts/GlobalMapContext";
 import { buildOfflineStyle } from "../utils/offlineStyle";
 import { add3DBuildings } from "../utils/add3DBuildings";
 import { PitchToggleControl } from "../utils/pitchToggleControl";
 import OfflineSearch from "../components/OfflineSearch";
 import MapLegend from "../components/MapLegend";
+import { GENERAL_LEGEND } from "../components/legendPresets";
+import { useDistrictInsightsLayer } from "../hooks/useDistrictInsightsLayer";
+import DistrictInsightPanel from "../components/DistrictInsightPanel";
+import { BAND_COLORS } from "../utils/populationPressure";
 
 // Central Accra — a dense urban area so the 3D buildings are visible on load.
 const ACCRA = { longitude: -0.1969, latitude: 5.5558 };
+
+// Above this zoom the map shows 3D buildings close-up; the district
+// choropleth would just be a flat color filling the screen, so it's hidden
+// past this point and only appears once the user zooms out to a city/region
+// overview (also where the offline search's fitBounds lands, maxZoom 12).
+const DISTRICT_LAYER_MAX_ZOOM = 13;
 
 const GeneralPurposeMap = () => {
   const mapboxgl = useMapboxGl();
   const mapRef = useRef(null);
   const mapContainerRef = useRef(null);
+  const [mapReady, setMapReady] = useState(false);
 
   useEffect(() => {
     if (mapRef.current) return;
@@ -47,6 +58,7 @@ const GeneralPurposeMap = () => {
 
     mapRef.current.on("load", () => {
       add3DBuildings(mapRef.current);
+      setMapReady(true);
     });
 
     return () => {
@@ -54,14 +66,35 @@ const GeneralPurposeMap = () => {
         mapRef.current.remove();
         mapRef.current = null;
       }
+      setMapReady(false);
     }
   }, [mapboxgl]);
+
+  const { hoverInfo, selectedDistrict, setSelectedDistrict } = useDistrictInsightsLayer(mapRef, mapReady, {
+    maxzoom: DISTRICT_LAYER_MAX_ZOOM,
+  });
 
   return (
     <div className="mapContainerLayout relative">
       <div className="map-container h-full w-full" ref={mapContainerRef}></div>
       <OfflineSearch mapRef={mapRef} />
-      <MapLegend />
+      <MapLegend groups={GENERAL_LEGEND} />
+
+      {hoverInfo && (
+        <div
+          className="absolute z-10 bg-slate-950/95 border border-slate-700 text-slate-100 text-xs px-3 py-1.5 rounded-lg pointer-events-none shadow-xl"
+          style={{ left: hoverInfo.x + 14, top: hoverInfo.y + 14 }}
+        >
+          <span className="font-semibold">{hoverInfo.name}</span>
+          {hoverInfo.band && (
+            <span className="ml-2 uppercase text-[10px] font-bold" style={{ color: BAND_COLORS[hoverInfo.band] }}>
+              {hoverInfo.band}
+            </span>
+          )}
+        </div>
+      )}
+
+      <DistrictInsightPanel district={selectedDistrict} onClose={() => setSelectedDistrict(null)} />
     </div>
   )
 }

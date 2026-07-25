@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 
 // Nav destinations, rendered as active-aware toggle buttons.
 const NAV_ITEMS = [
+  { to: '/insights', label: 'Insights' },
   { to: '/general-map', label: 'General' },
   { to: '/basic-interactions-map', label: 'Basic' },
   { to: '/advanced-interactions-map', label: 'Advanced' },

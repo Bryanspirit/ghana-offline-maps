@@ -4,6 +4,8 @@
 // in public/static-api/, written by `npm --prefix server run export:static`.
 
 export const STATIC_DATA = import.meta.env.VITE_STATIC_DATA === "true";
+// Site base path ("/" normally, "/<repo>/" on GitHub Pages).
+const BASE = import.meta.env.BASE_URL;
 
 /** File-name-safe version of a district or region name. Must match server/src/exportStatic.js. */
 export const slug = (s) =>
@@ -21,22 +23,25 @@ export const slug = (s) =>
 export const staticPathFor = (path) => {
   const url = new URL(path, "http://x");
   const q = url.searchParams;
-  switch (url.pathname) {
-    case "/api/districts/summary":
-      return `/static-api/districts/summary/${slug(q.get("model") || "food_security_signal_v1")}.json`;
-    case "/api/districts/finance":
-      return "/static-api/districts/finance.json";
-    case "/api/districts/indicator":
-      return `/static-api/districts/indicator/${slug(q.get("code"))}${q.get("year") ? `-${q.get("year")}` : ""}.json`;
-    case "/api/districts/insights":
-      return `/static-api/districts/insights/${slug(q.get("region"))}--${slug(q.get("name"))}.json`;
-    case "/api/models/finance":
-      return "/static-api/models/finance.json";
-    case "/api/countries":
-      return "/static-api/countries.json";
-    default:
-      return null;
-  }
+  const file = (() => {
+    switch (url.pathname) {
+      case "/api/districts/summary":
+        return `districts/summary/${slug(q.get("model") || "food_security_signal_v1")}.json`;
+      case "/api/districts/finance":
+        return "districts/finance.json";
+      case "/api/districts/indicator":
+        return `districts/indicator/${slug(q.get("code"))}${q.get("year") ? `-${q.get("year")}` : ""}.json`;
+      case "/api/districts/insights":
+        return `districts/insights/${slug(q.get("region"))}--${slug(q.get("name"))}.json`;
+      case "/api/models/finance":
+        return "models/finance.json";
+      case "/api/countries":
+        return "countries.json";
+      default:
+        return null;
+    }
+  })();
+  return file ? `${BASE}static-api/${file}` : null;
 };
 
 export const apiUrl = (path) => (STATIC_DATA ? staticPathFor(path) ?? path : path);

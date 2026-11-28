@@ -97,7 +97,10 @@ const mapRouter = createBrowserRouter([
       },
     ]
   },
-]);
+], {
+  // Matches vite's `base`, so deep links work when hosted under a sub-path.
+  basename: import.meta.env.BASE_URL.replace(/\/$/, "") || "/",
+});
 
 const App = () => {
   return <RouterProvider router={mapRouter} />

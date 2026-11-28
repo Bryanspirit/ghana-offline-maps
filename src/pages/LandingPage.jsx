@@ -25,11 +25,14 @@ const LandingPage = () => {
     <div className='flex h-full overflow-y-auto relative w-full flex-col lg:flex-row'>
       {/* Image panel on large screens */}
       <div className='relative lg:w-2/5 w-full lg:flex hidden'>
-        <img src="/landing_bg.jpg" className='object-cover w-full h-full brightness-50' alt="" loading='lazy' />
+        <img src={`${import.meta.env.BASE_URL}landing_bg.jpg`} className='object-cover w-full h-full brightness-50' alt="" loading='lazy' />
         <div className='absolute inset-0 bg-gradient-to-t from-emerald-950/80 to-transparent' />
       </div>
       {/* Background image on smaller screens */}
-      <div className="lg:hidden absolute inset-0 bg-cover bg-center bg-[url('/landing_bg.jpg')] brightness-50" />
+      <div
+        className="lg:hidden absolute inset-0 bg-cover bg-center brightness-50"
+        style={{ backgroundImage: `url(${import.meta.env.BASE_URL}landing_bg.jpg)` }}
+      />
 
       <div className="relative flex-1 flex items-center justify-center p-6 lg:p-12 z-10 bg-white/85 lg:bg-white">
         <div className='max-w-xl text-center lg:text-left'>

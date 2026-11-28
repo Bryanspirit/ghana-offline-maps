@@ -9,6 +9,9 @@ const API_PROXY_TARGET = process.env.API_PROXY_TARGET || 'http://localhost:4000'
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  // GitHub Pages serves the site under /<repo>/; the Pages workflow sets
+  // PAGES_BASE. Everywhere else (dev, Vercel, Docker) it's the domain root.
+  base: process.env.PAGES_BASE || '/',
   plugins: [react()],
   test: {
     // Backend has its own test/ dir using node:test, not Vitest — exclude it.

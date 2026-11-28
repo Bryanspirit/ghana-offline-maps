@@ -1,5 +1,7 @@
 # AgriPulse Ghana
 
+**Live demo:** https://bryanspirit.github.io/ghana-offline-maps/ (static build, no backend; deployed by `.github/workflows/pages.yml` on every push)
+
 **District intelligence for sustainable farm finance.** AgriPulse maps food-system pressure across
 Ghana's districts. It combines population growth from the 2021 Population & Housing Census with
 agricultural household data from the Ghana Census of Agriculture, so that lenders, fintechs and
@@ -83,7 +85,9 @@ cd server && npm run export:static
 cd .. && npm run build:static      # output in dist/
 ```
 
-`vercel.json` is set up for this: Vercel runs `npm run build:static`, proxies the
+**GitHub Pages** (the live demo) builds this flavour automatically via
+`.github/workflows/pages.yml`, under the `/<repo>/` sub-path (`PAGES_BASE`).
+`vercel.json` is also set up for this: Vercel runs `npm run build:static`, proxies the
 GSS Stats page's StatsBank calls, and serves everything else as the SPA.
 
 **Basemap:** the full `public/ghana.pmtiles` (~226 MB) is too big for git, so the

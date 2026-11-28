@@ -15,7 +15,7 @@ export const pointInRing = ([x, y], ring) => {
 export const pointInPolygon = (point, rings) =>
   pointInRing(point, rings[0]) && !rings.slice(1).some((hole) => pointInRing(point, hole));
 
-const polygonsOf = (geometry) =>
+export const polygonsOf = (geometry) =>
   geometry.type === "Polygon" ? [geometry.coordinates] : geometry.type === "MultiPolygon" ? geometry.coordinates : [];
 
 /**
@@ -45,4 +45,35 @@ export const findDistrictAt = (lngLat, collection = DistrictsData) => {
     }
   }
   return null;
+};
+
+// Planar ring area in km²: longitude scaled by cos(latitude) at the ring's
+// centre. Accurate to well under 1% at Ghana's size and latitude.
+const KM_PER_DEG = 111.32;
+export const ringAreaKm2 = (ring) => {
+  const lat0 = (ring.reduce((s, p) => s + p[1], 0) / ring.length) * (Math.PI / 180);
+  let twice = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    twice += ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1];
+  }
+  return Math.abs(twice / 2) * KM_PER_DEG * KM_PER_DEG * Math.cos(lat0);
+};
+
+let areaCache = null;
+
+/** Land area of a district in km², from the bundled GeoJSON (holes subtracted). */
+export const districtAreaKm2 = (name, collection = DistrictsData) => {
+  if (!areaCache || collection !== DistrictsData) {
+    const map = new Map();
+    collection.features.forEach((f) => {
+      const area = polygonsOf(f.geometry).reduce(
+        (sum, rings) => sum + ringAreaKm2(rings[0]) - rings.slice(1).reduce((h, r) => h + ringAreaKm2(r), 0),
+        0
+      );
+      map.set(f.properties.District, area);
+    });
+    if (collection !== DistrictsData) return map.get(name) ?? null;
+    areaCache = map;
+  }
+  return areaCache.get(name) ?? null;
 };

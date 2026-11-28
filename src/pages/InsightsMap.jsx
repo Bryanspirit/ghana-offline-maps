@@ -6,6 +6,7 @@ import MapLegend from "../components/MapLegend";
 import { useDistrictInsightsLayer } from "../hooks/useDistrictInsightsLayer";
 import DistrictInsightPanel from "../components/DistrictInsightPanel";
 import InsightLayerSwitcher from "../components/InsightLayerSwitcher";
+import DistrictHoverTip from "../components/DistrictHoverTip";
 import { DEFAULT_LAYER, INSIGHT_LAYERS, legendFor } from "../utils/insightLayers";
 
 const InsightsMap = () => {
@@ -37,7 +38,7 @@ const InsightsMap = () => {
     };
   }, [mapboxgl]);
 
-  const { hoverInfo, selectedDistrict, setSelectedDistrict } = useDistrictInsightsLayer(mapRef, mapReady, {
+  const { hoverInfo, selectedDistrict, setSelectedDistrict, breaks } = useDistrictInsightsLayer(mapRef, mapReady, {
     model: layerId,
   });
 
@@ -56,21 +57,9 @@ const InsightsMap = () => {
         <p className="text-xs text-slate-400 mt-1 leading-relaxed">{layer.blurb} Click a district for details.</p>
       </div>
 
-      {hoverInfo && (
-        <div
-          className="absolute z-10 bg-slate-950/95 border border-slate-700 text-slate-100 text-xs px-3 py-1.5 rounded-lg pointer-events-none shadow-xl"
-          style={{ left: hoverInfo.x + 14, top: hoverInfo.y + 14 }}
-        >
-          <span className="font-semibold">{hoverInfo.name}</span>
-          {hoverInfo.band && (
-            <span className="ml-2 uppercase text-[10px] font-bold" style={{ color: layer.colors[hoverInfo.band] }}>
-              {layer.bandLabel[hoverInfo.band]} {layer.bandSuffix}
-            </span>
-          )}
-        </div>
-      )}
+      <DistrictHoverTip hoverInfo={hoverInfo} layerId={layerId} />
 
-      <MapLegend groups={legendFor(layerId)} title="Legend" />
+      <MapLegend groups={legendFor(layerId, breaks)} title="Legend" />
 
       <DistrictInsightPanel
         district={selectedDistrict}

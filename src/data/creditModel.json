@@ -1,0 +1,161 @@
+{
+  "generated_at": "2026-11-28T17:19:17+00:00",
+  "source": "World Bank Global Findex Database 2025 microdata (Sub-Saharan Africa)",
+  "focus_country": "GHA",
+  "features": [
+    "female",
+    "urban",
+    "has_phone",
+    "farmer",
+    "age_25-34",
+    "age_35-44",
+    "age_45-54",
+    "age_55-64",
+    "age_65+",
+    "educ_2",
+    "educ_3"
+  ],
+  "feature_labels": {
+    "female": "Is a woman",
+    "urban": "Lives in an urban area",
+    "has_phone": "Owns a mobile phone",
+    "farmer": "Sells agricultural produce",
+    "age_25-34": "Aged 25-34 (vs 15-24)",
+    "age_35-44": "Aged 35-44 (vs 15-24)",
+    "age_45-54": "Aged 45-54 (vs 15-24)",
+    "age_55-64": "Aged 55-64 (vs 15-24)",
+    "age_65+": "Aged 65+ (vs 15-24)",
+    "educ_2": "Secondary education (vs primary or less)",
+    "educ_3": "Tertiary education (vs primary or less)"
+  },
+  "targets": {
+    "account": {
+      "label": "Has any account (bank or mobile money)",
+      "population": "adults",
+      "auc_ghana": 0.83,
+      "intercept": -0.9507,
+      "coef": {
+        "female": -0.275795,
+        "urban": 0.457551,
+        "has_phone": 1.671495,
+        "farmer": 0.495598,
+        "age_25-34": 0.478235,
+        "age_35-44": 0.597147,
+        "age_45-54": 0.566507,
+        "age_55-64": 0.575607,
+        "age_65+": 0.429658,
+        "educ_2": 0.907098,
+        "educ_3": 2.222358
+      },
+      "focus_means": {
+        "female": 0.5203,
+        "urban": 0.4561,
+        "has_phone": 0.8793,
+        "farmer": 0.2355,
+        "age_25-34": 0.241,
+        "age_35-44": 0.1899,
+        "age_45-54": 0.1231,
+        "age_55-64": 0.0909,
+        "age_65+": 0.0536,
+        "educ_2": 0.5537,
+        "educ_3": 0.0648
+      }
+    },
+    "account_fin": {
+      "label": "Has an account at a formal financial institution",
+      "population": "adults",
+      "auc_ghana": 0.775,
+      "intercept": -2.555745,
+      "coef": {
+        "female": -0.306788,
+        "urban": 0.388905,
+        "has_phone": 0.920039,
+        "farmer": 0.375958,
+        "age_25-34": 0.601275,
+        "age_35-44": 0.869886,
+        "age_45-54": 0.825874,
+        "age_55-64": 0.981237,
+        "age_65+": 0.967375,
+        "educ_2": 0.757625,
+        "educ_3": 2.289422
+      },
+      "focus_means": {
+        "female": 0.5203,
+        "urban": 0.4561,
+        "has_phone": 0.8793,
+        "farmer": 0.2355,
+        "age_25-34": 0.241,
+        "age_35-44": 0.1899,
+        "age_45-54": 0.1231,
+        "age_55-64": 0.0909,
+        "age_65+": 0.0536,
+        "educ_2": 0.5537,
+        "educ_3": 0.0648
+      }
+    },
+    "borrowed_formal": {
+      "label": "Borrowed from a bank or mobile money provider (past year)",
+      "population": "adults",
+      "auc_ghana": 0.677,
+      "intercept": -2.611973,
+      "coef": {
+        "female": -0.183377,
+        "urban": 0.054218,
+        "has_phone": 1.118862,
+        "farmer": 0.428305,
+        "age_25-34": 0.354615,
+        "age_35-44": 0.439701,
+        "age_45-54": 0.470317,
+        "age_55-64": 0.313296,
+        "age_65+": -0.294093,
+        "educ_2": 0.523111,
+        "educ_3": 1.225694
+      },
+      "focus_means": {
+        "female": 0.5203,
+        "urban": 0.4561,
+        "has_phone": 0.8793,
+        "farmer": 0.2355,
+        "age_25-34": 0.241,
+        "age_35-44": 0.1899,
+        "age_45-54": 0.1231,
+        "age_55-64": 0.0909,
+        "age_65+": 0.0536,
+        "educ_2": 0.5537,
+        "educ_3": 0.0648
+      }
+    },
+    "farm_info_digital": {
+      "label": "Uses phone/internet for weather or farming information",
+      "population": "farmers",
+      "auc_ghana": 0.788,
+      "intercept": -1.583003,
+      "coef": {
+        "female": -0.473552,
+        "urban": 0.632245,
+        "has_phone": 1.060263,
+        "farmer": -1.001255,
+        "age_25-34": -0.100089,
+        "age_35-44": -0.303325,
+        "age_45-54": -0.463354,
+        "age_55-64": -0.676928,
+        "age_65+": -0.818338,
+        "educ_2": 0.890391,
+        "educ_3": 1.977086
+      },
+      "focus_means": {
+        "female": 0.5429,
+        "urban": 0.3085,
+        "has_phone": 0.8355,
+        "farmer": 1.0,
+        "age_25-34": 0.1643,
+        "age_35-44": 0.2161,
+        "age_45-54": 0.1527,
+        "age_55-64": 0.2046,
+        "age_65+": 0.1435,
+        "educ_2": 0.3453,
+        "educ_3": 0.037
+      }
+    }
+  }
+}

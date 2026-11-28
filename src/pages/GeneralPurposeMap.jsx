@@ -11,6 +11,10 @@ import DistrictInsightPanel from "../components/DistrictInsightPanel";
 import InsightLayerSwitcher from "../components/InsightLayerSwitcher";
 import { DEFAULT_LAYER, INSIGHT_LAYERS } from "../utils/insightLayers";
 import { findDistrictAt, findDistrictByName } from "../utils/districtLookup";
+import DistrictHoverTip from "../components/DistrictHoverTip";
+import AreaInsightCard from "../components/AreaInsightCard";
+import { useAreaDraw } from "../hooks/useAreaDraw";
+import DrawTools from "../components/DrawTools";
 
 // Central Accra — a dense urban area so the 3D buildings are visible on load.
 const ACCRA = { longitude: -0.1969, latitude: 5.5558 };
@@ -30,6 +34,7 @@ const GeneralPurposeMap = () => {
   // for browsing places and 3D buildings without the overlay.
   const [layerId, setLayerId] = useState(DEFAULT_LAYER);
   const layer = layerId ? INSIGHT_LAYERS[layerId] : null;
+  const [radiusKm, setRadiusKm] = useState(10);
 
   useEffect(() => {
     if (mapRef.current) return;
@@ -76,10 +81,25 @@ const GeneralPurposeMap = () => {
     }
   }, [mapboxgl]);
 
-  const { hoverInfo, selectedDistrict, setSelectedDistrict } = useDistrictInsightsLayer(mapRef, mapReady, {
+  const { hoverInfo, selectedDistrict, setSelectedDistrict, breaks } = useDistrictInsightsLayer(mapRef, mapReady, {
     maxzoom: DISTRICT_LAYER_MAX_ZOOM,
     model: layerId,
   });
+  const draw = useAreaDraw(mapRef, mapReady, radiusKm);
+
+  // Zoomed into 3D the district layer is hidden, so a click anywhere opens the
+  // insights for whichever district that spot is in.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!mapReady || !map) return undefined;
+    const onClick = (e) => {
+      if (map.__drawing || map.getZoom() < DISTRICT_LAYER_MAX_ZOOM) return;
+      const district = findDistrictAt([e.lngLat.lng, e.lngLat.lat]);
+      if (district) setSelectedDistrict(district);
+    };
+    map.on("click", onClick);
+    return () => map.off("click", onClick);
+  }, [mapReady, setSelectedDistrict]);
 
   // Searching a place opens insights for the district it sits in, so you get
   // them even while zoomed into 3D, where the district choropleth is hidden.
@@ -97,31 +117,34 @@ const GeneralPurposeMap = () => {
     <div className="mapContainerLayout relative">
       <div className="map-container h-full w-full" ref={mapContainerRef}></div>
       <OfflineSearch mapRef={mapRef} onSelect={showInsightsForPlace} />
-      <MapLegend groups={generalLegendFor(layerId)} />
+      <MapLegend groups={generalLegendFor(layerId, breaks)} />
 
-      <div className="absolute bottom-6 left-3 z-10 max-w-[calc(100%-1.5rem)] sm:max-w-xs bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-100 shadow-xl">
+
+      {/* Left column: area results (when drawn) above the layer + drawing controls. */}
+      <div className="pointer-events-none absolute bottom-6 left-3 top-16 z-10 flex w-80 max-w-[calc(100%-1.5rem)] flex-col justify-end gap-2">
+        {draw.ring && (
+          <div className="pointer-events-auto min-h-0 shrink">
+            <AreaInsightCard
+              ring={draw.ring}
+              title={draw.lastMode === "circle" ? `${radiusKm} km radius` : "Drawn area"}
+              onOpenDistrict={setSelectedDistrict}
+              onClear={draw.cancel}
+            />
+          </div>
+        )}
+      <div className="pointer-events-auto shrink-0 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-100 shadow-xl">
         <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-400 mb-1.5">District insights</p>
         <InsightLayerSwitcher value={layerId} onChange={setLayerId} allowOff />
         {layer && (
           <p className="text-[11px] text-slate-400 mt-1.5 leading-snug">
-            {layer.title}. Zoom out to see districts, then click one for details.
+            {layer.title}. Zoom out to see districts; hover for values, click for details.
           </p>
         )}
+        <DrawTools draw={draw} radiusKm={radiusKm} setRadiusKm={setRadiusKm} />
+      </div>
       </div>
 
-      {hoverInfo && (
-        <div
-          className="absolute z-10 bg-slate-950/95 border border-slate-700 text-slate-100 text-xs px-3 py-1.5 rounded-lg pointer-events-none shadow-xl"
-          style={{ left: hoverInfo.x + 14, top: hoverInfo.y + 14 }}
-        >
-          <span className="font-semibold">{hoverInfo.name}</span>
-          {layer && hoverInfo.band && (
-            <span className="ml-2 uppercase text-[10px] font-bold" style={{ color: layer.colors[hoverInfo.band] }}>
-              {layer.bandLabel[hoverInfo.band]} {layer.bandSuffix}
-            </span>
-          )}
-        </div>
-      )}
+      {!draw.mode && <DistrictHoverTip hoverInfo={hoverInfo} layerId={layerId} />}
 
       <DistrictInsightPanel
         district={selectedDistrict}

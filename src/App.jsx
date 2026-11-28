@@ -14,6 +14,8 @@ const LayeredLayers = lazy(() => import("./pages/LayeredLayers"));
 const GssStatsDashboard = lazy(() => import("./pages/GssStatsDashboard"));
 const InsightsMap = lazy(() => import("./pages/InsightsMap"));
 const CountryComparison = lazy(() => import("./pages/CountryComparison"));
+const CreditCheck = lazy(() => import("./pages/CreditCheck"));
+const LendingPlanner = lazy(() => import("./pages/LendingPlanner"));
 
 const RouteErrorPage = () => {
   const error = useRouteError();
@@ -84,6 +86,14 @@ const mapRouter = createBrowserRouter([
       {
         path: "/countries",
         element: lazyRoute(CountryComparison)
+      },
+      {
+        path: "/credit-check",
+        element: lazyRoute(CreditCheck)
+      },
+      {
+        path: "/plan",
+        element: lazyRoute(LendingPlanner)
       },
     ]
   },

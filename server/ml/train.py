@@ -42,6 +42,9 @@ RAW = ROOT / "data" / "raw"
 OUT = Path(os.environ.get("ML_OUTPUT_DIR", ROOT / "output"))
 FOCUS_COUNTRY = "GHA"
 SEED = 42
+# Browser scoring model for the Credit Check page — coefficients only, no
+# respondent data, so it ships with the frontend and runs offline.
+SCORING_PATH = Path(os.environ.get("SCORING_MODEL_PATH", ROOT.parent.parent / "src" / "data" / "creditModel.json"))
 
 FEATURE_LABELS = {
     "female": "Is a woman",
@@ -152,6 +155,24 @@ def marginal_effects(model, X_focus: pd.DataFrame, w_focus: pd.Series) -> list[d
     return sorted(effects, key=lambda e: -abs(e["effect_pp"]))
 
 
+def export_logistic(model: Pipeline, focus: str, X_focus: pd.DataFrame, w_focus: pd.Series) -> dict:
+    """
+    Folds the focus country's intercept into the base intercept so the browser
+    only needs: p = sigmoid(intercept + sum(coef_i * x_i)). Also exports the
+    focus country's weighted feature means, so explanations can be phrased
+    relative to the average Ghanaian adult.
+    """
+    clf = model.named_steps["clf"]
+    names = list(model.named_steps["prep"].get_feature_names_out())
+    coefs = dict(zip(names, clf.coef_[0]))
+    intercept = float(clf.intercept_[0]) + float(coefs.get(f"country__economycode_{focus}", 0.0))
+    return {
+        "intercept": round(intercept, 6),
+        "coef": {f: round(float(coefs[f"remainder__{f}"]), 6) for f in BASE_FEATURES},
+        "focus_means": {f: round(float(np.average(X_focus[f], weights=w_focus)), 4) for f in BASE_FEATURES},
+    }
+
+
 def main() -> None:
     raw = load_raw()
     df = prepare_findex(raw)
@@ -173,6 +194,7 @@ def main() -> None:
         "targets": {},
     }
 
+    scoring_models = {}
     for target, spec in TARGETS.items():
         sub = ssa.dropna(subset=[target])
         X, y, w = design(sub), sub[target].astype(int), sub["wgt"]
@@ -198,6 +220,10 @@ def main() -> None:
             pickle.dump({"model": final, "countries": countries}, fh)
 
         X_focus = X[is_focus.values]
+        if best == "logistic_regression":
+            scoring_models[target] = export_logistic(final, FOCUS_COUNTRY, X_focus, w[is_focus.values])
+        else:
+            print(f"[{target}] gradient boosting chosen — not exportable to the browser scorer, skipped")
         card["targets"][target] = {
             "label": spec["label"],
             "population": spec["population"],
@@ -210,6 +236,20 @@ def main() -> None:
         print(f"[{target}] kept {best}")
 
     (OUT / "model_card.json").write_text(json.dumps(card, indent=2))
+
+    scoring = {
+        "generated_at": card["generated_at"],
+        "source": card["training_data"],
+        "focus_country": FOCUS_COUNTRY,
+        "features": BASE_FEATURES,
+        "feature_labels": FEATURE_LABELS,
+        "targets": {t: {"label": card["targets"][t]["label"], "population": card["targets"][t]["population"],
+                        "auc_ghana": round(card["targets"][t]["cv_metrics"][card["targets"][t]["chosen_model"]]["auc_ghana"], 3),
+                        **v} for t, v in scoring_models.items()},
+    }
+    SCORING_PATH.parent.mkdir(parents=True, exist_ok=True)
+    SCORING_PATH.write_text(json.dumps(scoring, indent=2))
+    print(f"Wrote {SCORING_PATH}")
     print(f"Wrote {OUT / 'model_card.json'}")
 
 

@@ -6,8 +6,10 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 // tutorial pages (basic/advanced/layers) still have routes in App.jsx but are
 // left out of the nav so the app reads as one agriculture product.
 const NAV_ITEMS = [
+  { to: '/plan', label: 'Lending Planner' },
   { to: '/insights', label: 'District Insights' },
   { to: '/general-map', label: 'Explore Map' },
+  { to: '/credit-check', label: 'Credit Check' },
   { to: '/countries', label: 'Compare Countries' },
   { to: '/gss-stats', label: 'Data' },
 ];
@@ -30,9 +32,9 @@ const AppLayout = () => {
   };
 
   return (
-    <div className='w-screen h-screen overflow-hidden flex flex-col m-0 p-0'>
+    <div className='w-full h-full overflow-hidden flex flex-col m-0 p-0 print:h-auto print:overflow-visible'>
       {/* Navbar */}
-      <nav className='relative bg-emerald-900 shadow border-b border-b-white px-4 min-h-10 max-h-10 h-10 flex justify-between items-center'>
+      <nav className='print:hidden relative bg-emerald-900 shadow border-b border-b-white px-4 min-h-10 max-h-10 h-10 flex justify-between items-center'>
         {/* Brand Logo */}
         <Link to="/" className='flex items-center gap-2 text-xl text-emerald-50 font-semibold'>
           <FaSeedling className='text-lime-300' />

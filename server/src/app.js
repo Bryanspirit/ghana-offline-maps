@@ -69,6 +69,52 @@ app.get('/api/countries', asyncRoute(async (_req, res) => {
   res.json(JSON.parse(await readFile(COUNTRY_INDICATORS_PATH, 'utf8')));
 }));
 
+// District-level census indicators for the map's data layers (population,
+// growth, farmers, phones...). Whitelisted: the code goes into a query.
+const MAP_INDICATORS = new Set([
+  'population_total', 'population_growth_cagr', 'farmer_share', 'phone_ownership',
+  'urban_share', 'secondary_plus_education',
+]);
+app.get('/api/districts/indicator', asyncRoute(async (req, res) => {
+  const { code } = req.query;
+  if (!MAP_INDICATORS.has(code)) {
+    return res.status(400).json({ error: `Unknown indicator. Use one of: ${[...MAP_INDICATORS].join(', ')}` });
+  }
+  // Latest year unless one is asked for.
+  const year = Number(req.query.year) || null;
+  const { rows } = await pool.query(
+    `SELECT DISTINCT ON (d.id) d.name, d.region, iv.year, iv.value::float AS value
+     FROM districts d
+     JOIN indicator_values iv ON iv.district_id = d.id AND iv.indicator_code = $1
+     WHERE ($2::int IS NULL OR iv.year = $2)
+     ORDER BY d.id, iv.year DESC`,
+    [code, year]
+  );
+  res.json(rows);
+}));
+
+// Every district's finance estimates in one call, for the Lending Planner's
+// ranked shortlist (the map summary only carries score + band).
+app.get('/api/districts/finance', asyncRoute(async (_req, res) => {
+  const { rows } = await pool.query(
+    `SELECT d.name, d.region,
+            g.score::float AS opportunity_pct, g.band AS opportunity_band,
+            (g.inputs->>'reachable_unbanked_farmers')::float AS reachable_unbanked_farmers,
+            (g.inputs->>'farmers_15plus')::float AS farmers,
+            (g.inputs->>'farmer_digital_info_pct')::float AS farmer_digital_info_pct,
+            (a.inputs->'estimated'->>'formal_account_pct')::float AS formal_account_pct,
+            (a.inputs->'estimated'->>'any_account_pct')::float AS any_account_pct,
+            (a.inputs->'estimated'->>'farmer_formal_account_pct')::float AS farmer_formal_account_pct,
+            (a.inputs->'profile'->>'phone_ownership_pct')::float AS phone_ownership_pct,
+            (a.inputs->'profile'->>'farmer_share_pct')::float AS farmer_share_pct
+     FROM districts d
+     JOIN predictions g ON g.district_id = d.id AND g.model_code = 'green_finance_opportunity_v1'
+     JOIN predictions a ON a.district_id = d.id AND a.model_code = 'finance_access_v1'
+     ORDER BY g.score DESC`
+  );
+  res.json(rows);
+}));
+
 app.get('/api/districts/insights', asyncRoute(async (req, res) => {
   const { name, region } = req.query;
   if (!name || !region) {

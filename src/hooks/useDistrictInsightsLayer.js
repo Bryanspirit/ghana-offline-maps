@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import DistrictsData from "../geoData/District_272.json";
 import { NO_DATA_COLOR } from "../utils/populationPressure";
-import { INSIGHT_LAYERS } from "../utils/insightLayers";
+import { INSIGHT_LAYERS, bandIndicator } from "../utils/insightLayers";
 
 /**
  * Adds the population-pressure district choropleth (source, fill/outline
@@ -31,6 +31,8 @@ export const useDistrictInsightsLayer = (
   const hoveredIdRef = useRef(null);
   const [hoverInfo, setHoverInfo] = useState(null);
   const [selectedDistrict, setSelectedDistrict] = useState(null);
+  // Indicator layers band by real values; the page's legend prints these breaks.
+  const [breaks, setBreaks] = useState(null);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -73,7 +75,13 @@ export const useDistrictInsightsLayer = (
       map.setFeatureState({ source: "districtsGeoData", id: hoveredIdRef.current }, { hover: true });
 
       const name = e.features[0].properties.District;
-      setHoverInfo({ name, band: map.__bandByName?.[name], x: e.point.x, y: e.point.y });
+      setHoverInfo({
+        name,
+        band: map.__bandByName?.[name],
+        value: map.__valueByName?.[name],
+        x: e.point.x,
+        y: e.point.y,
+      });
     });
 
     map.on("mouseleave", "districts-fill", () => {
@@ -85,8 +93,13 @@ export const useDistrictInsightsLayer = (
       setHoverInfo(null);
     });
 
+    // Zooming past the layer's maxzoom hides it without a mouseleave, so clear
+    // the label on any camera move instead of leaving it stuck on screen.
+    map.on("movestart", () => setHoverInfo(null));
+
     map.on("click", "districts-fill", (e) => {
-      if (!e.features.length) return;
+      // Clicks belong to the area-drawing tool while it's active.
+      if (!e.features.length || map.__drawing) return;
       const { District, Region } = e.features[0].properties;
       setSelectedDistrict({ name: District, region: Region });
     });
@@ -100,18 +113,36 @@ export const useDistrictInsightsLayer = (
     const visibility = model ? "visible" : "none";
     map.setLayoutProperty("districts-fill", "visibility", visibility);
     map.setLayoutProperty("districts-outline", "visibility", visibility);
+    setBreaks(null);
     if (!model) {
       map.__bandByName = {};
+      map.__valueByName = {};
       setHoverInfo(null);
       return;
     }
     let cancelled = false;
-    const colors = INSIGHT_LAYERS[model]?.colors || {};
+    const layer = INSIGHT_LAYERS[model];
+    const colors = layer?.colors || {};
 
-    fetch(`/api/districts/summary?model=${encodeURIComponent(model)}`)
+    // Model layers come pre-banded from the API; indicator layers are banded
+    // here from their real values (e.g. people per km²).
+    const url =
+      layer?.kind === "indicator"
+        ? `/api/districts/indicator?code=${encodeURIComponent(layer.code)}${layer.year ? `&year=${layer.year}` : ""}`
+        : `/api/districts/summary?model=${encodeURIComponent(model)}`;
+
+    fetch(url)
       .then((res) => {
         if (!res.ok) throw new Error(`summary request failed (${res.status})`);
         return res.json();
+      })
+      .then((rows) => {
+        if (layer?.kind !== "indicator") {
+          return rows.map((r) => ({ name: r.name, band: r.band, value: Number(r.score) }));
+        }
+        const banded = bandIndicator(layer, rows);
+        if (!cancelled) setBreaks(banded.breaks);
+        return Object.entries(banded.byName).map(([name, v]) => ({ name, ...v }));
       })
       .then((summary) => {
         if (cancelled || !map.getLayer("districts-fill")) return;
@@ -132,6 +163,7 @@ export const useDistrictInsightsLayer = (
         matchExpr.push(NO_DATA_COLOR);
         map.setPaintProperty("districts-fill", "fill-color", matchExpr);
         map.__bandByName = Object.fromEntries(summary.map((d) => [d.name, d.band]));
+        map.__valueByName = Object.fromEntries(summary.map((d) => [d.name, d.value]));
       })
       .catch((err) => console.error("Failed to load district summary:", err));
 
@@ -140,5 +172,5 @@ export const useDistrictInsightsLayer = (
     };
   }, [ready, mapRef, model]);
 
-  return { hoverInfo, selectedDistrict, setSelectedDistrict };
+  return { hoverInfo, selectedDistrict, setSelectedDistrict, breaks };
 };

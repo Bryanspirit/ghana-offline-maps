@@ -39,7 +39,7 @@ export const LAYERS_LEGEND = [
 // General (Explore) map: the offline-search categories plus whichever district
 // insight layer is switched on. The choropleth only renders once you're zoomed
 // out past building level, so its heading says so.
-export const generalLegendFor = (layerId) => [
+export const generalLegendFor = (layerId, breaks) => [
   {
     heading: "Searchable places",
     items: [
@@ -59,7 +59,7 @@ export const generalLegendFor = (layerId) => [
     ],
   },
   ...(layerId
-    ? legendFor(layerId).map((g) => ({ ...g, heading: `${INSIGHT_LAYERS[layerId].title} · zoom out to see` }))
+    ? legendFor(layerId, breaks).map((g) => ({ ...g, heading: `${INSIGHT_LAYERS[layerId].title} · zoom out to see` }))
     : []),
 ];
 

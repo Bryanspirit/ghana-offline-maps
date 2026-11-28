@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { BAND_COLORS, BAND_COPY, fmtInt, ordinal } from "../utils/populationPressure";
 import { INSIGHT_LAYERS } from "../utils/insightLayers";
+import { districtAreaKm2 } from "../utils/districtLookup";
 
 // Fetched once per page load and shared by every panel open — it's the same
 // for all districts (training metrics, national drivers, validation).
@@ -207,7 +209,87 @@ const FoodPressureSection = ({ prediction, indicators, district }) => {
   );
 };
 
+/** Who lives here: census population, density, growth and how people make a living. */
+const PeopleSection = ({ district, indicators, predictions }) => {
+  const find = (code, year) => indicators.find((i) => i.code === code && (!year || Number(i.year) === year));
+  const pop2021 = find("population_total", 2021);
+  const pop2010 = find("population_total", 2010);
+  const growth = find("population_growth_cagr");
+  const area = districtAreaKm2(district.name);
+  const farmers = predictions.find((p) => p.model_code === "green_finance_opportunity_v1")?.inputs?.farmers_15plus;
+  const stats = [
+    ["Farm for a living", find("farmer_share")?.value, "%"],
+    ["Own a mobile phone", find("phone_ownership")?.value, "%"],
+    ["Live in towns", find("urban_share")?.value, "%"],
+    ["Secondary education+", find("secondary_plus_education")?.value, "%"],
+  ].filter(([, v]) => v != null);
+  if (!pop2021) return null;
+
+  return (
+    <section className="mb-6 rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+      <SectionLabel>People (2021 census)</SectionLabel>
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <p className="text-3xl font-extrabold text-slate-50">{fmtInt(pop2021.value)}</p>
+          <p className="text-xs text-slate-400">
+            residents
+            {pop2010
+              ? `, ${Number(pop2021.value) >= Number(pop2010.value) ? "up" : "down"} from ${fmtInt(pop2010.value)} in 2010`
+              : ""}
+          </p>
+        </div>
+        {growth && (
+          <div className="text-right">
+            <p className={`text-lg font-bold ${Number(growth.value) < 0 ? "text-rose-300" : "text-sky-300"}`}>
+              {Number(growth.value) >= 0 ? "+" : ""}
+              {Number(growth.value).toFixed(1)}%
+            </p>
+            <p className="text-[11px] text-slate-500">a year</p>
+          </div>
+        )}
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+        {area && (
+          <div className="rounded-lg bg-slate-950/60 p-2">
+            <p className="text-base font-bold text-slate-100">{fmtInt(Math.round(pop2021.value / area))}</p>
+            <p className="text-slate-400">people per km² ({fmtInt(Math.round(area))} km²)</p>
+          </div>
+        )}
+        {farmers != null && (
+          <div className="rounded-lg bg-slate-950/60 p-2">
+            <p className="text-base font-bold text-slate-100">{fmtInt(Math.round(farmers))}</p>
+            <p className="text-slate-400">adults working in agriculture</p>
+          </div>
+        )}
+      </div>
+      {stats.length > 0 && (
+        <dl className="mt-3 space-y-1">
+          {stats.map(([label, v]) => (
+            <div key={label} className="flex items-center gap-2 text-xs">
+              <dt className="w-36 shrink-0 text-slate-400">{label}</dt>
+              <dd className="relative h-1.5 flex-1 rounded bg-slate-800">
+                <span className="absolute inset-y-0 left-0 rounded bg-sky-400" style={{ width: `${Math.min(100, Number(v))}%` }} />
+              </dd>
+              <dd className="w-10 text-right font-semibold text-slate-100">{Math.round(Number(v))}%</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <p className="mt-2 text-[10px] text-slate-500">Shares are of adults aged 15+. Source: GSS 2021 Population &amp; Housing Census.</p>
+    </section>
+  );
+};
+
 const Methodology = ({ activeLayer, card, predictions }) => {
+  if (INSIGHT_LAYERS[activeLayer]?.kind === "indicator") {
+    return (
+      <p className="text-xs text-slate-400 leading-relaxed">
+        Census figures from the Ghana Statistical Service 2021 Population &amp; Housing Census (and 2010 for growth).
+        Density divides the 2021 population by the district&apos;s area from its boundary file. Map colours split districts
+        into four groups by their actual values; the legend shows the ranges.
+      </p>
+    );
+  }
   if (activeLayer === "food_security_signal_v1") {
     const p = predictions.find((x) => x.model_code === "food_security_signal_v1");
     const w = p?.inputs?.weights || {};
@@ -312,7 +394,8 @@ const DistrictInsightPanel = ({ district, activeLayer = "food_security_signal_v1
     ),
   };
   const order = [activeLayer, ...Object.keys(sections).filter((k) => k !== activeLayer)];
-  const activeMissing = data?.status === "ok" && !sections[activeLayer];
+  // People layers are answered by the People section, which always shows.
+  const activeMissing = data?.status === "ok" && INSIGHT_LAYERS[activeLayer]?.kind === "model" && !sections[activeLayer];
 
   return (
     <div className="absolute top-0 right-0 h-full w-full sm:w-[400px] bg-slate-950 border-l border-slate-800 text-slate-100 z-20 overflow-y-auto shadow-2xl">
@@ -322,7 +405,13 @@ const DistrictInsightPanel = ({ district, activeLayer = "food_security_signal_v1
         </button>
 
         <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-400">{district.region}</span>
-        <h2 className="text-2xl font-extrabold mt-0.5 mb-4">{district.name}</h2>
+        <h2 className="text-2xl font-extrabold mt-0.5">{district.name}</h2>
+        <Link
+          to={`/credit-check?district=${encodeURIComponent(district.name)}`}
+          className="inline-block mt-2 mb-4 text-xs font-semibold text-emerald-300 hover:text-emerald-200"
+        >
+          Check a farmer in this district →
+        </Link>
 
         {loading && (
           <div className="flex items-center justify-center py-10">
@@ -351,6 +440,7 @@ const DistrictInsightPanel = ({ district, activeLayer = "food_security_signal_v1
 
         {!loading && data?.status === "ok" && (
           <>
+            <PeopleSection district={district} indicators={indicators} predictions={predictions} />
             {order.map((k) => sections[k])}
             <div className="border-t border-slate-800 pt-4 mt-2">
               <SectionLabel>Methodology &amp; sources</SectionLabel>

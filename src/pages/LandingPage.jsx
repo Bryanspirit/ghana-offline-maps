@@ -46,11 +46,11 @@ const LandingPage = () => {
           </p>
 
           <div className='mt-6 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start'>
-            <Link to="/insights" className="bg-emerald-600 text-white px-6 py-2.5 hover:bg-emerald-700 duration-100 ease-in-out rounded-md text-sm md:text-base font-medium">
-              Open district insights
+            <Link to="/plan" className="bg-emerald-600 text-white px-6 py-2.5 hover:bg-emerald-700 duration-100 ease-in-out rounded-md text-sm md:text-base font-medium">
+              Start a lending plan
             </Link>
-            <Link to="/gss-stats" className="border border-emerald-600 text-emerald-800 px-6 py-2.5 hover:bg-emerald-50 duration-100 ease-in-out rounded-md text-sm md:text-base font-medium">
-              Browse the data
+            <Link to="/insights" className="border border-emerald-600 text-emerald-800 px-6 py-2.5 hover:bg-emerald-50 duration-100 ease-in-out rounded-md text-sm md:text-base font-medium">
+              Explore the map
             </Link>
           </div>
 

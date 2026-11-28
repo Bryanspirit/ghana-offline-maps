@@ -24,7 +24,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          # Match local development (npm 11). npm 10 on Node 22 rejects this lock
+          # file over vitest's optional esbuild peer that npm 11 leaves out.
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm test

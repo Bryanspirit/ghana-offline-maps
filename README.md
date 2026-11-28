@@ -86,10 +86,16 @@ cd .. && npm run build:static      # output in dist/
 `vercel.json` is set up for this: Vercel runs `npm run build:static`, proxies the
 GSS Stats page's StatsBank calls, and serves everything else as the SPA.
 
-**Basemap:** `public/ghana.pmtiles` (~226 MB) is not in git, so a git-based host
-won't have it. Either host it on object storage that supports HTTP range
-requests and CORS (e.g. Cloudflare R2) and set `VITE_PMTILES_URL` to its
-absolute URL, or commit a smaller extract (under GitHub's 100 MB limit).
+**Basemap:** the full `public/ghana.pmtiles` (~226 MB) is too big for git, so the
+static build uses `public/ghana-web.pmtiles` (45 MB, zoom 0-13), committed to the
+repo and set via `VITE_PMTILES_URL` in `.env.static`. Zoomed right in, 3D
+buildings are coarser than the full file (small buildings drop out). To
+regenerate it, or to use full detail from object storage with range requests
+and CORS (e.g. Cloudflare R2), see [pmtiles](https://github.com/protomaps/go-pmtiles):
+
+```bash
+pmtiles extract public/ghana.pmtiles public/ghana-web.pmtiles --maxzoom=13
+```
 
 ## Search index
 

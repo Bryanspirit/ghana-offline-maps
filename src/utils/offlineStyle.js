@@ -15,7 +15,10 @@ const ORIGIN = typeof window !== "undefined" ? window.location.origin : "";
 
 // The basemap archive defaults to the local offline file; a hosted build can
 // point at a copy on object storage instead (VITE_PMTILES_URL, absolute URL).
-const PMTILES_URL = import.meta.env.VITE_PMTILES_URL || `${ORIGIN}/ghana.pmtiles`;
+const configured = import.meta.env.VITE_PMTILES_URL;
+const PMTILES_URL = configured
+  ? configured.startsWith("/") ? `${ORIGIN}${configured}` : configured
+  : `${ORIGIN}/ghana.pmtiles`;
 
 export const buildOfflineStyle = (flavor = "light") => ({
   version: 8,

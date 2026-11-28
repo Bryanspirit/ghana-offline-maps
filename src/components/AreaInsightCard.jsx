@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { coverageOf, summarizeArea } from "../utils/areaInsights";
+import { apiUrl } from "../utils/api";
 
 const fmt = (n) => (n == null ? "—" : Math.round(n).toLocaleString());
 const pct = (n) => (n == null ? "—" : `${Math.round(n)}%`);
@@ -10,8 +11,8 @@ const SHORTLIST_KEY = "agripulse.shortlist";
 let dataPromise = null;
 const loadDistrictData = () => {
   dataPromise ??= Promise.all([
-    fetch("/api/districts/finance").then((r) => (r.ok ? r.json() : [])),
-    fetch("/api/districts/indicator?code=population_total&year=2021").then((r) => (r.ok ? r.json() : [])),
+    fetch(apiUrl("/api/districts/finance")).then((r) => (r.ok ? r.json() : [])),
+    fetch(apiUrl("/api/districts/indicator?code=population_total&year=2021")).then((r) => (r.ok ? r.json() : [])),
   ])
     .then(([finance, population]) => {
       const byName = {};

@@ -12,7 +12,8 @@
     "ingest:population": "node src/ingestPopulation.js",
     "ingest:agriculture": "node src/ingestAgriculture.js",
     "ingest:finance": "node src/ingestFinanceModel.js",
-    "ingest:all": "node src/ingestAll.js"
+    "ingest:all": "node src/ingestAll.js",
+    "export:static": "node src/exportStatic.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

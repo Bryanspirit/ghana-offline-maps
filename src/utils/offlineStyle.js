@@ -10,14 +10,21 @@ import { layers, namedFlavor } from "@protomaps/basemaps";
  *
  * @param {"light"|"dark"|"white"|"grayscale"|"black"} flavor - Protomaps color theme.
  */
+// MapLibre v5 rejects relative sprite/glyph URLs, so anchor them to this site.
+const ORIGIN = typeof window !== "undefined" ? window.location.origin : "";
+
+// The basemap archive defaults to the local offline file; a hosted build can
+// point at a copy on object storage instead (VITE_PMTILES_URL, absolute URL).
+const PMTILES_URL = import.meta.env.VITE_PMTILES_URL || `${ORIGIN}/ghana.pmtiles`;
+
 export const buildOfflineStyle = (flavor = "light") => ({
   version: 8,
-  glyphs: "/basemaps-assets/fonts/{fontstack}/{range}.pbf",
-  sprite: `/basemaps-assets/sprites/v4/${flavor}`,
+  glyphs: `${ORIGIN}/basemaps-assets/fonts/{fontstack}/{range}.pbf`,
+  sprite: `${ORIGIN}/basemaps-assets/sprites/v4/${flavor}`,
   sources: {
     protomaps: {
       type: "vector",
-      url: "pmtiles:///ghana.pmtiles",
+      url: `pmtiles://${PMTILES_URL}`,
       attribution:
         '© <a href="https://openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> · <a href="https://protomaps.com" target="_blank">Protomaps</a>',
     },

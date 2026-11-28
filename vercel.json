@@ -1,14 +1,19 @@
 {
-    "build": {
-      "env": {
-        "GIT_LFS_SKIP_SMUDGE": "1"
-      }
+  "buildCommand": "npm run build:static",
+  "outputDirectory": "dist",
+  "build": {
+    "env": {
+      "GIT_LFS_SKIP_SMUDGE": "1"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/gss/:path*",
+      "destination": "https://statsbank.statsghana.gov.gh/api/v1/en/:path*"
     },
-    "rewrites": [
-        {
-            "source": "/(.*)",
-            "destination": "/"
-        }
-    ]
-  }
-  
+    {
+      "source": "/((?!static-api/|basemaps-assets/|assets/).*)",
+      "destination": "/"
+    }
+  ]
+}

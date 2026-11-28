@@ -3,6 +3,7 @@ import ScatterPlot from "../components/charts/ScatterPlot";
 import RankedBars from "../components/charts/RankedBars";
 import DriverBars from "../components/charts/DriverBars";
 import { COLORS, formatValue } from "../components/charts/chartUtils";
+import { apiUrl } from "../utils/api";
 
 const FOCUS = "GHA";
 
@@ -91,7 +92,7 @@ const CountryComparison = () => {
   const [showTable, setShowTable] = useState(false);
 
   useEffect(() => {
-    fetch("/api/countries")
+    fetch(apiUrl("/api/countries"))
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
       .then(setData)
       .catch((err) => setError(err.message));

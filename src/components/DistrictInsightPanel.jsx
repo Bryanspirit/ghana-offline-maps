@@ -3,12 +3,13 @@ import { Link } from "react-router-dom";
 import { BAND_COLORS, BAND_COPY, fmtInt, ordinal } from "../utils/populationPressure";
 import { INSIGHT_LAYERS } from "../utils/insightLayers";
 import { districtAreaKm2 } from "../utils/districtLookup";
+import { apiUrl } from "../utils/api";
 
 // Fetched once per page load and shared by every panel open — it's the same
 // for all districts (training metrics, national drivers, validation).
 let modelCardPromise = null;
 const loadModelCard = () => {
-  modelCardPromise ??= fetch("/api/models/finance")
+  modelCardPromise ??= fetch(apiUrl("/api/models/finance"))
     .then((res) => (res.ok ? res.json() : null))
     .catch(() => null);
   return modelCardPromise;
@@ -358,7 +359,7 @@ const DistrictInsightPanel = ({ district, activeLayer = "food_security_signal_v1
     setLoading(true);
     setData(null);
 
-    fetch(`/api/districts/insights?name=${encodeURIComponent(district.name)}&region=${encodeURIComponent(district.region)}`)
+    fetch(apiUrl(`/api/districts/insights?name=${encodeURIComponent(district.name)}&region=${encodeURIComponent(district.region)}`))
       .then((res) => res.json())
       .then((json) => {
         if (!cancelled) setData(json);

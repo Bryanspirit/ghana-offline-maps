@@ -4,6 +4,7 @@ import SEARCH_INDEX from "../data/searchIndex.json";
 import CreditCheckTool from "../components/CreditCheckTool";
 import DistrictMiniMap from "../components/DistrictMiniMap";
 import { findDistrictAt, findDistrictByName } from "../utils/districtLookup";
+import { apiUrl } from "../utils/api";
 import {
   PIPELINE_STEPS,
   channelFor,
@@ -458,11 +459,11 @@ const LendingPlanner = () => {
   const [farmers, setFarmers] = useState(() => load("agripulse.farmers"));
 
   useEffect(() => {
-    fetch("/api/districts/finance")
+    fetch(apiUrl("/api/districts/finance"))
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then(setRows)
       .catch((e) => setError(e.message));
-    fetch("/api/countries")
+    fetch(apiUrl("/api/countries"))
       .then((r) => (r.ok ? r.json() : null))
       .then(setCountries)
       .catch(() => {});
@@ -567,7 +568,19 @@ const LendingPlanner = () => {
             {current.id === "districts" && (
               <DistrictsStep rows={rows} byName={byName} shortlist={shortlist} toggle={toggle} addMany={addMany} />
             )}
-            {current.id === "farmers" && (
+            {needsShortlist(stepIndex) && (
+              <div className="rounded-xl border border-dashed border-gray-300 bg-white p-6 text-center">
+                <p className="text-sm text-gray-700">This step needs at least one shortlisted district.</p>
+                <button
+                  type="button"
+                  onClick={() => goTo(1)}
+                  className="mt-3 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+                >
+                  Choose districts →
+                </button>
+              </div>
+            )}
+            {current.id === "farmers" && !needsShortlist(stepIndex) && (
               <FarmersStep
                 selected={selected}
                 farmers={farmers}
@@ -575,7 +588,7 @@ const LendingPlanner = () => {
                 onRemove={(id) => setFarmers((list) => list.filter((f) => f.id !== id))}
               />
             )}
-            {current.id === "plan" && <PlanStep selected={selected} farmers={farmers} onRemoveDistrict={toggle} />}
+            {current.id === "plan" && !needsShortlist(stepIndex) && <PlanStep selected={selected} farmers={farmers} onRemoveDistrict={toggle} />}
           </div>
         </section>
 

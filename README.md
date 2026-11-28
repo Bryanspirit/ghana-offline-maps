@@ -70,6 +70,27 @@ cd .. && npm run ingest:finance        # loads the estimates into Postgres
 The raw Findex file is gitignored: the World Bank's terms forbid redistributing it. Only
 aggregated, district-level outputs are committed.
 
+## Hosting with static data (no backend)
+
+The whole app can run as a static site: every API response is pre-exported to
+JSON in `public/static-api/`, and a static build reads those files instead of
+calling the API.
+
+```bash
+# 1. With the API running (cd server && npm start), refresh the exported data:
+cd server && npm run export:static
+# 2. Build the static flavour (uses .env.static -> VITE_STATIC_DATA=true):
+cd .. && npm run build:static      # output in dist/
+```
+
+`vercel.json` is set up for this: Vercel runs `npm run build:static`, proxies the
+GSS Stats page's StatsBank calls, and serves everything else as the SPA.
+
+**Basemap:** `public/ghana.pmtiles` (~226 MB) is not in git, so a git-based host
+won't have it. Either host it on object storage that supports HTTP range
+requests and CORS (e.g. Cloudflare R2) and set `VITE_PMTILES_URL` to its
+absolute URL, or commit a smaller extract (under GitHub's 100 MB limit).
+
 ## Search index
 
 Search reads a prebuilt index at `src/data/searchIndex.json`. To rebuild it (e.g. after changing

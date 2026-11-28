@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import DistrictsData from "../geoData/District_272.json";
+import { apiUrl } from "../utils/api";
 import {
   AGE_BINS,
   GREEN_THRESHOLD,
@@ -132,7 +133,7 @@ const DistrictContext = ({ district }) => {
       return undefined;
     }
     let cancelled = false;
-    fetch(`/api/districts/insights?name=${encodeURIComponent(district.name)}&region=${encodeURIComponent(district.region)}`)
+    fetch(apiUrl(`/api/districts/insights?name=${encodeURIComponent(district.name)}&region=${encodeURIComponent(district.region)}`))
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => !cancelled && setCtx(d))
       .catch(() => !cancelled && setCtx({ status: "offline" }));

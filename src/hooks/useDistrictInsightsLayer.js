@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import DistrictsData from "../geoData/District_272.json";
 import { NO_DATA_COLOR } from "../utils/populationPressure";
 import { INSIGHT_LAYERS, bandIndicator } from "../utils/insightLayers";
+import { apiUrl } from "../utils/api";
 
 /**
  * Adds the population-pressure district choropleth (source, fill/outline
@@ -131,7 +132,7 @@ export const useDistrictInsightsLayer = (
         ? `/api/districts/indicator?code=${encodeURIComponent(layer.code)}${layer.year ? `&year=${layer.year}` : ""}`
         : `/api/districts/summary?model=${encodeURIComponent(model)}`;
 
-    fetch(url)
+    fetch(apiUrl(url))
       .then((res) => {
         if (!res.ok) throw new Error(`summary request failed (${res.status})`);
         return res.json();

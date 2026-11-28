@@ -11,10 +11,10 @@ export const BAND_COLORS = {
 export const NO_DATA_COLOR = "#334155";
 
 export const BAND_COPY = {
-  low: "Growing slower than most districts nationally.",
-  moderate: "Growing near the national middle range.",
-  elevated: "Growing faster than half the country's districts.",
-  high: "Among the fastest-growing districts nationally — infrastructure and food-system planning may need to keep pace.",
+  low: "Lower food-system pressure than most districts — population growth is modest and/or the region has a larger agricultural base.",
+  moderate: "Food-system pressure near the national middle range.",
+  elevated: "Higher food-system pressure than half the country's districts — fast growth, a shrinking regional agricultural base, or both.",
+  high: "Among the highest food-system pressure nationally — rapid population growth combined with a region where relatively few households farm.",
 };
 
 export const fmtInt = (n) => Number(n).toLocaleString();

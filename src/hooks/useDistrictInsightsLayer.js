@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import DistrictsData from "../geoData/District_272.json";
-import { BAND_COLORS, NO_DATA_COLOR } from "../utils/populationPressure";
+import { NO_DATA_COLOR } from "../utils/populationPressure";
+import { INSIGHT_LAYERS } from "../utils/insightLayers";
 
 /**
  * Adds the population-pressure district choropleth (source, fill/outline
@@ -17,8 +18,15 @@ import { BAND_COLORS, NO_DATA_COLOR } from "../utils/populationPressure";
  *   Omit for "always visible" (e.g. a dedicated insights page); set it on a
  *   page that also shows close-up 3D buildings so the choropleth doesn't
  *   cover them — it fades out once the user zooms past region/district level.
+ * @param {string|null} [options.model] - which INSIGHT_LAYERS entry to paint. Changing
+ *   it repaints the existing layer in place; the map itself isn't rebuilt. `null`
+ *   hides the choropleth (and its hover/click) without removing it.
  */
-export const useDistrictInsightsLayer = (mapRef, ready, { maxzoom } = {}) => {
+export const useDistrictInsightsLayer = (
+  mapRef,
+  ready,
+  { maxzoom, model = "food_security_signal_v1" } = {}
+) => {
   const addedRef = useRef(false);
   const hoveredIdRef = useRef(null);
   const [hoverInfo, setHoverInfo] = useState(null);
@@ -54,17 +62,6 @@ export const useDistrictInsightsLayer = (mapRef, ready, { maxzoom } = {}) => {
       paint: { "line-color": "#0f172a", "line-width": 0.6, "line-opacity": 0.5 },
     });
 
-    fetch("/api/districts/summary")
-      .then((res) => res.json())
-      .then((summary) => {
-        const matchExpr = ["match", ["get", "District"]];
-        summary.forEach(({ name, band }) => matchExpr.push(name, BAND_COLORS[band] || NO_DATA_COLOR));
-        matchExpr.push(NO_DATA_COLOR);
-        map.setPaintProperty("districts-fill", "fill-color", matchExpr);
-        map.__bandByName = Object.fromEntries(summary.map((d) => [d.name, d.band]));
-      })
-      .catch((err) => console.error("Failed to load district summary:", err));
-
     map.on("mousemove", "districts-fill", (e) => {
       map.getCanvas().style.cursor = "pointer";
       if (!e.features.length) return;
@@ -94,6 +91,54 @@ export const useDistrictInsightsLayer = (mapRef, ready, { maxzoom } = {}) => {
       setSelectedDistrict({ name: District, region: Region });
     });
   }, [ready, mapRef, maxzoom]);
+
+  // (Re)paints the choropleth for the active model. Runs after the layer-adding
+  // effect above (same render), so "districts-fill" exists by the time it fires.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !map.getLayer("districts-fill")) return;
+    const visibility = model ? "visible" : "none";
+    map.setLayoutProperty("districts-fill", "visibility", visibility);
+    map.setLayoutProperty("districts-outline", "visibility", visibility);
+    if (!model) {
+      map.__bandByName = {};
+      setHoverInfo(null);
+      return;
+    }
+    let cancelled = false;
+    const colors = INSIGHT_LAYERS[model]?.colors || {};
+
+    fetch(`/api/districts/summary?model=${encodeURIComponent(model)}`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`summary request failed (${res.status})`);
+        return res.json();
+      })
+      .then((summary) => {
+        if (cancelled || !map.getLayer("districts-fill")) return;
+        if (summary.length === 0) {
+          map.setPaintProperty("districts-fill", "fill-color", NO_DATA_COLOR);
+          map.__bandByName = {};
+          return;
+        }
+        const matchExpr = ["match", ["get", "District"]];
+        const seen = new Set();
+        summary.forEach(({ name, band }) => {
+          // A "match" expression rejects duplicate labels — two districts in
+          // different regions can share a name in the GeoJSON.
+          if (seen.has(name)) return;
+          seen.add(name);
+          matchExpr.push(name, colors[band] || NO_DATA_COLOR);
+        });
+        matchExpr.push(NO_DATA_COLOR);
+        map.setPaintProperty("districts-fill", "fill-color", matchExpr);
+        map.__bandByName = Object.fromEntries(summary.map((d) => [d.name, d.band]));
+      })
+      .catch((err) => console.error("Failed to load district summary:", err));
+
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, mapRef, model]);
 
   return { hoverInfo, selectedDistrict, setSelectedDistrict };
 };

@@ -1,0 +1,441 @@
+{
+  "generated_at": "2026-11-28T16:46:20+00:00",
+  "training_data": "World Bank Global Findex Database 2025 microdata (Sub-Saharan Africa)",
+  "countries": [
+    "BEN",
+    "BFA",
+    "BWA",
+    "CIV",
+    "CMR",
+    "COD",
+    "COG",
+    "COM",
+    "ETH",
+    "GAB",
+    "GHA",
+    "GIN",
+    "GMB",
+    "KEN",
+    "LBR",
+    "LSO",
+    "MDG",
+    "MLI",
+    "MOZ",
+    "MRT",
+    "MWI",
+    "NAM",
+    "NER",
+    "NGA",
+    "SEN",
+    "SLE",
+    "SWZ",
+    "TCD",
+    "TGO",
+    "TZA",
+    "UGA",
+    "ZAF",
+    "ZMB",
+    "ZWE"
+  ],
+  "focus_country": "GHA",
+  "features": [
+    {
+      "feature": "female",
+      "label": "Is a woman"
+    },
+    {
+      "feature": "urban",
+      "label": "Lives in an urban area"
+    },
+    {
+      "feature": "has_phone",
+      "label": "Owns a mobile phone"
+    },
+    {
+      "feature": "farmer",
+      "label": "Sells agricultural produce"
+    },
+    {
+      "feature": "age_25-34",
+      "label": "Aged 25-34 (vs 15-24)"
+    },
+    {
+      "feature": "age_35-44",
+      "label": "Aged 35-44 (vs 15-24)"
+    },
+    {
+      "feature": "age_45-54",
+      "label": "Aged 45-54 (vs 15-24)"
+    },
+    {
+      "feature": "age_55-64",
+      "label": "Aged 55-64 (vs 15-24)"
+    },
+    {
+      "feature": "age_65+",
+      "label": "Aged 65+ (vs 15-24)"
+    },
+    {
+      "feature": "educ_2",
+      "label": "Secondary education (vs primary or less)"
+    },
+    {
+      "feature": "educ_3",
+      "label": "Tertiary education (vs primary or less)"
+    }
+  ],
+  "targets": {
+    "account": {
+      "label": "Has any account (bank or mobile money)",
+      "population": "adults",
+      "n_train": 33836,
+      "n_ghana": 995,
+      "chosen_model": "logistic_regression",
+      "cv_metrics": {
+        "logistic_regression": {
+          "auc_region": 0.8062666565986324,
+          "brier_region": 0.1781989444109667,
+          "auc_ghana": 0.8295456441301202,
+          "brier_ghana": 0.10695866693507952,
+          "ghana_observed_rate": 0.8114355572141584,
+          "ghana_predicted_rate": 0.8104376303942702
+        },
+        "gradient_boosting": {
+          "auc_region": 0.8087092185620068,
+          "brier_region": 0.17692864211619938,
+          "auc_ghana": 0.8239744506562463,
+          "brier_ghana": 0.09799183078003472,
+          "ghana_observed_rate": 0.8114355572141584,
+          "ghana_predicted_rate": 0.7958294006505642
+        }
+      },
+      "drivers_ghana": [
+        {
+          "feature": "has_phone",
+          "label": "Owns a mobile phone",
+          "effect_pp": 30.0
+        },
+        {
+          "feature": "educ_3",
+          "label": "Tertiary education (vs primary or less)",
+          "effect_pp": 22.5
+        },
+        {
+          "feature": "educ_2",
+          "label": "Secondary education (vs primary or less)",
+          "effect_pp": 13.0
+        },
+        {
+          "feature": "age_35-44",
+          "label": "Aged 35-44 (vs 15-24)",
+          "effect_pp": 8.0
+        },
+        {
+          "feature": "age_55-64",
+          "label": "Aged 55-64 (vs 15-24)",
+          "effect_pp": 7.8
+        },
+        {
+          "feature": "age_45-54",
+          "label": "Aged 45-54 (vs 15-24)",
+          "effect_pp": 7.6
+        },
+        {
+          "feature": "age_25-34",
+          "label": "Aged 25-34 (vs 15-24)",
+          "effect_pp": 6.6
+        },
+        {
+          "feature": "farmer",
+          "label": "Sells agricultural produce",
+          "effect_pp": 6.0
+        },
+        {
+          "feature": "age_65+",
+          "label": "Aged 65+ (vs 15-24)",
+          "effect_pp": 6.0
+        },
+        {
+          "feature": "urban",
+          "label": "Lives in an urban area",
+          "effect_pp": 5.9
+        },
+        {
+          "feature": "female",
+          "label": "Is a woman",
+          "effect_pp": -3.6
+        }
+      ]
+    },
+    "account_fin": {
+      "label": "Has an account at a formal financial institution",
+      "population": "adults",
+      "n_train": 33836,
+      "n_ghana": 995,
+      "chosen_model": "logistic_regression",
+      "cv_metrics": {
+        "logistic_regression": {
+          "auc_region": 0.7765421718654679,
+          "brier_region": 0.16100767024863952,
+          "auc_ghana": 0.77529721379448,
+          "brier_ghana": 0.18488634898371034,
+          "ghana_observed_rate": 0.38582927293126534,
+          "ghana_predicted_rate": 0.3852504841146972
+        },
+        "gradient_boosting": {
+          "auc_region": 0.777378402334465,
+          "brier_region": 0.1601693685544461,
+          "auc_ghana": 0.7702633830203811,
+          "brier_ghana": 0.1839759935073149,
+          "ghana_observed_rate": 0.38582927293126534,
+          "ghana_predicted_rate": 0.3712402375097621
+        }
+      },
+      "drivers_ghana": [
+        {
+          "feature": "educ_3",
+          "label": "Tertiary education (vs primary or less)",
+          "effect_pp": 48.7
+        },
+        {
+          "feature": "age_55-64",
+          "label": "Aged 55-64 (vs 15-24)",
+          "effect_pp": 20.1
+        },
+        {
+          "feature": "age_65+",
+          "label": "Aged 65+ (vs 15-24)",
+          "effect_pp": 19.8
+        },
+        {
+          "feature": "age_35-44",
+          "label": "Aged 35-44 (vs 15-24)",
+          "effect_pp": 17.6
+        },
+        {
+          "feature": "has_phone",
+          "label": "Owns a mobile phone",
+          "effect_pp": 17.3
+        },
+        {
+          "feature": "age_45-54",
+          "label": "Aged 45-54 (vs 15-24)",
+          "effect_pp": 16.7
+        },
+        {
+          "feature": "educ_2",
+          "label": "Secondary education (vs primary or less)",
+          "effect_pp": 15.8
+        },
+        {
+          "feature": "age_25-34",
+          "label": "Aged 25-34 (vs 15-24)",
+          "effect_pp": 11.8
+        },
+        {
+          "feature": "urban",
+          "label": "Lives in an urban area",
+          "effect_pp": 8.1
+        },
+        {
+          "feature": "farmer",
+          "label": "Sells agricultural produce",
+          "effect_pp": 7.8
+        },
+        {
+          "feature": "female",
+          "label": "Is a woman",
+          "effect_pp": -6.3
+        }
+      ]
+    },
+    "borrowed_formal": {
+      "label": "Borrowed from a bank or mobile money provider (past year)",
+      "population": "adults",
+      "n_train": 33807,
+      "n_ghana": 995,
+      "chosen_model": "logistic_regression",
+      "cv_metrics": {
+        "logistic_regression": {
+          "auc_region": 0.7354875208727077,
+          "brier_region": 0.09970912390986376,
+          "auc_ghana": 0.6769579798429916,
+          "brier_ghana": 0.19014401780549817,
+          "ghana_observed_rate": 0.2893124629926119,
+          "ghana_predicted_rate": 0.2880370707184652
+        },
+        "gradient_boosting": {
+          "auc_region": 0.7315564024445649,
+          "brier_region": 0.10008806590543488,
+          "auc_ghana": 0.6812487178889073,
+          "brier_ghana": 0.19021501281443193,
+          "ghana_observed_rate": 0.2893124629926119,
+          "ghana_predicted_rate": 0.2784760785007409
+        }
+      },
+      "drivers_ghana": [
+        {
+          "feature": "educ_3",
+          "label": "Tertiary education (vs primary or less)",
+          "effect_pp": 25.6
+        },
+        {
+          "feature": "has_phone",
+          "label": "Owns a mobile phone",
+          "effect_pp": 17.6
+        },
+        {
+          "feature": "educ_2",
+          "label": "Secondary education (vs primary or less)",
+          "effect_pp": 9.7
+        },
+        {
+          "feature": "age_45-54",
+          "label": "Aged 45-54 (vs 15-24)",
+          "effect_pp": 9.1
+        },
+        {
+          "feature": "farmer",
+          "label": "Sells agricultural produce",
+          "effect_pp": 8.6
+        },
+        {
+          "feature": "age_35-44",
+          "label": "Aged 35-44 (vs 15-24)",
+          "effect_pp": 8.4
+        },
+        {
+          "feature": "age_25-34",
+          "label": "Aged 25-34 (vs 15-24)",
+          "effect_pp": 6.7
+        },
+        {
+          "feature": "age_55-64",
+          "label": "Aged 55-64 (vs 15-24)",
+          "effect_pp": 5.9
+        },
+        {
+          "feature": "age_65+",
+          "label": "Aged 65+ (vs 15-24)",
+          "effect_pp": -4.8
+        },
+        {
+          "feature": "female",
+          "label": "Is a woman",
+          "effect_pp": -3.5
+        },
+        {
+          "feature": "urban",
+          "label": "Lives in an urban area",
+          "effect_pp": 1.0
+        }
+      ]
+    },
+    "farm_info_digital": {
+      "label": "Uses phone/internet for weather or farming information",
+      "population": "farmers",
+      "n_train": 8133,
+      "n_ghana": 185,
+      "chosen_model": "logistic_regression",
+      "cv_metrics": {
+        "logistic_regression": {
+          "auc_region": 0.7660090106672974,
+          "brier_region": 0.14086171631726574,
+          "auc_ghana": 0.7880523072475967,
+          "brier_ghana": 0.12207207385365335,
+          "ghana_observed_rate": 0.18116890561317603,
+          "ghana_predicted_rate": 0.1829596833283831
+        },
+        "gradient_boosting": {
+          "auc_region": 0.7567707242879939,
+          "brier_region": 0.14323294277330473,
+          "auc_ghana": 0.7512628999619688,
+          "brier_ghana": 0.1278345397843506,
+          "ghana_observed_rate": 0.18116890561317603,
+          "ghana_predicted_rate": 0.18388565039186117
+        }
+      },
+      "drivers_ghana": [
+        {
+          "feature": "educ_3",
+          "label": "Tertiary education (vs primary or less)",
+          "effect_pp": 34.3
+        },
+        {
+          "feature": "educ_2",
+          "label": "Secondary education (vs primary or less)",
+          "effect_pp": 12.0
+        },
+        {
+          "feature": "has_phone",
+          "label": "Owns a mobile phone",
+          "effect_pp": 11.0
+        },
+        {
+          "feature": "age_65+",
+          "label": "Aged 65+ (vs 15-24)",
+          "effect_pp": -10.6
+        },
+        {
+          "feature": "age_55-64",
+          "label": "Aged 55-64 (vs 15-24)",
+          "effect_pp": -9.1
+        },
+        {
+          "feature": "urban",
+          "label": "Lives in an urban area",
+          "effect_pp": 8.7
+        },
+        {
+          "feature": "age_45-54",
+          "label": "Aged 45-54 (vs 15-24)",
+          "effect_pp": -6.5
+        },
+        {
+          "feature": "female",
+          "label": "Is a woman",
+          "effect_pp": -6.2
+        },
+        {
+          "feature": "age_35-44",
+          "label": "Aged 35-44 (vs 15-24)",
+          "effect_pp": -4.4
+        },
+        {
+          "feature": "age_25-34",
+          "label": "Aged 25-34 (vs 15-24)",
+          "effect_pp": -1.5
+        }
+      ]
+    }
+  },
+  "poststratification": {
+    "census": "GSS 2021 Population & Housing Census (ICT ownership + industry of employment cubes)",
+    "n_districts": 278,
+    "n_cells": 18876,
+    "assumption": "Phone ownership and agricultural employment are independent within a census cell (sex x age x education x urban/rural x district).",
+    "farmer_definition_note": "Survey: sold agricultural produce in the past year. Census: employed in agriculture, forestry and fishing.",
+    "national_validation": {
+      "account": {
+        "population": "adults",
+        "mrp_national_pct": 81.9,
+        "findex_observed_pct": 81.1
+      },
+      "account_fin": {
+        "population": "adults",
+        "mrp_national_pct": 41.8,
+        "findex_observed_pct": 38.6
+      },
+      "borrowed_formal": {
+        "population": "adults",
+        "mrp_national_pct": 29.5,
+        "findex_observed_pct": 28.9
+      },
+      "farm_info_digital": {
+        "population": "farmers",
+        "mrp_national_pct": 18.0,
+        "findex_observed_pct": 18.1
+      }
+    }
+  }
+}

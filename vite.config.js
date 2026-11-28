@@ -10,6 +10,10 @@ const API_PROXY_TARGET = process.env.API_PROXY_TARGET || 'http://localhost:4000'
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
+  test: {
+    // Backend has its own test/ dir using node:test, not Vitest — exclude it.
+    exclude: ['server/**', 'node_modules/**'],
+  },
   server: {
     proxy: {
       '/api/gss': {
@@ -18,6 +22,14 @@ export default defineConfig({
         rewrite: (path) => path.replace(/^\/api\/gss/, ''),
       },
       '/api/districts': {
+        target: API_PROXY_TARGET,
+        changeOrigin: true,
+      },
+      '/api/countries': {
+        target: API_PROXY_TARGET,
+        changeOrigin: true,
+      },
+      '/api/models': {
         target: API_PROXY_TARGET,
         changeOrigin: true,
       },

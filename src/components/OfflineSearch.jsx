@@ -21,8 +21,10 @@ const TYPE_BADGE = {
  *
  * @param {object} props
  * @param {import("react").MutableRefObject} props.mapRef - ref holding the MapLibre map instance.
+ * @param {(entry: object, center: [number, number]) => void} [props.onSelect] - called after
+ *   the map moves to a chosen place, e.g. to open insights for the district it's in.
  */
-const OfflineSearch = ({ mapRef }) => {
+const OfflineSearch = ({ mapRef, onSelect }) => {
   const mapboxgl = useMapboxGl();
   const markerRef = useRef(null);
   const [query, setQuery] = useState("");
@@ -70,6 +72,7 @@ const OfflineSearch = ({ mapRef }) => {
 
     setQuery(entry.name);
     setOpen(false);
+    onSelect?.(entry, center);
   };
 
   const clear = () => {

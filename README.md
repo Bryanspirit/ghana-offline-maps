@@ -1,9 +1,14 @@
-# Ghana Offline Maps
+# AgriPulse Ghana
 
-An offline-first interactive map of Ghana built with **React + Vite + MapLibre GL**. It renders
-a full vector basemap, 3D buildings, and a searchable index of ~10,700 places (regions, districts,
-hospitals, towns, neighbourhoods, villages) **with no internet connection and no Mapbox token** —
-all tiles, fonts, and icons are served locally.
+**District intelligence for sustainable farm finance.** AgriPulse maps food-system pressure across
+Ghana's districts. It combines population growth from the 2021 Population & Housing Census with
+agricultural household data from the Ghana Census of Agriculture, so that lenders, fintechs and
+planners can see which farming communities need investment most.
+
+It is built on an offline-first map of Ghana (**React + Vite + MapLibre GL**). The full vector
+basemap, 3D buildings and a searchable index of about 10,700 places (regions, districts, hospitals,
+towns, neighbourhoods, villages) all work **with no internet connection and no Mapbox token**.
+Tiles, fonts and icons are served locally.
 
 ## Tech stack
 
@@ -33,6 +38,37 @@ pmtiles extract https://demo-bucket.protomaps.com/v4.pmtiles public/ghana.pmtile
 ```
 
 After that the app runs fully offline.
+
+## Finance-access model (server/ml)
+
+AgriPulse estimates **formal financial access for every district in Ghana**, a figure no
+survey measures directly, using *multilevel regression and poststratification* (MRP):
+
+1. **Train**: models predicting formal account ownership, any account, formal borrowing and
+   digital farm-information use are trained on World Bank **Global Findex 2025** microdata
+   (all Sub-Saharan African respondents, with a regularised country effect for Ghana).
+   Logistic regression and gradient boosting are compared with 5-fold cross-validation scored on
+   Ghanaian respondents.
+2. **Poststratify**: the models are applied to every sex × age × education × urban/rural ×
+   phone-ownership × farming group in each district's **GSS 2021 census** population, then averaged.
+3. **Score**: the *green farm-finance opportunity* ranks districts by farmers who own a phone but
+   have no formal account (reachable, unbanked), weighted towards farmers already using digital
+   weather and farming information.
+
+```bash
+cd server/ml
+python -m venv .venv && .venv/Scripts/pip install -r requirements.txt   # macOS/Linux: .venv/bin/...
+# Download the Findex 2025 world microdata (accept the World Bank terms) into data/raw/:
+#   https://microdata.worldbank.org/index.php/catalog/7860/get-microdata
+.venv/Scripts/python fetch_census.py   # GSS census cubes -> data/cache/ (a few minutes)
+.venv/Scripts/python train.py          # -> output/model_card.json (metrics, drivers)
+.venv/Scripts/python poststratify.py   # -> output/district_estimates.csv
+.venv/Scripts/python country_indicators.py  # -> output/country_indicators.json (Compare Countries page)
+cd .. && npm run ingest:finance        # loads the estimates into Postgres
+```
+
+The raw Findex file is gitignored: the World Bank's terms forbid redistributing it. Only
+aggregated, district-level outputs are committed.
 
 ## Search index
 

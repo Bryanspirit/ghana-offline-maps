@@ -1,3 +1,5 @@
+import { INSIGHT_LAYERS, legendFor } from "../utils/insightLayers";
+
 // Legend content per map page, passed to <MapLegend groups={...} />.
 // Colors mirror each page's actual layer paint properties.
 
@@ -34,25 +36,10 @@ export const LAYERS_LEGEND = [
   { items: [BUILDINGS] },
 ];
 
-const POPULATION_PRESSURE_ITEMS = [
-  { label: "Low (0–25th)", swatch: "#0d9488" },
-  { label: "Moderate (25–50th)", swatch: "#eab308" },
-  { label: "Elevated (50–75th)", swatch: "#f97316" },
-  { label: "High (75–100th)", swatch: "#dc2626" },
-  { label: "No data yet", swatch: "#334155" },
-];
-
-export const INSIGHTS_LEGEND = [
-  {
-    heading: "Population pressure (nat'l percentile)",
-    items: POPULATION_PRESSURE_ITEMS,
-    columns: 1,
-  },
-];
-
-// General map: the offline-search categories plus the population-pressure
-// choropleth, which only renders once you're zoomed out past building level.
-export const GENERAL_LEGEND = [
+// General (Explore) map: the offline-search categories plus whichever district
+// insight layer is switched on. The choropleth only renders once you're zoomed
+// out past building level, so its heading says so.
+export const generalLegendFor = (layerId) => [
   {
     heading: "Searchable places",
     items: [
@@ -71,11 +58,9 @@ export const GENERAL_LEGEND = [
       BUILDINGS,
     ],
   },
-  {
-    heading: "Population pressure · zoom out to see",
-    items: POPULATION_PRESSURE_ITEMS,
-    columns: 1,
-  },
+  ...(layerId
+    ? legendFor(layerId).map((g) => ({ ...g, heading: `${INSIGHT_LAYERS[layerId].title} · zoom out to see` }))
+    : []),
 ];
 
 export const LAYERED_LEGEND = [

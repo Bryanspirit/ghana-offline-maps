@@ -27,9 +27,18 @@ CREATE TABLE IF NOT EXISTS indicator_values (
   region TEXT,                                    -- set when admin_level = 'region' (or as regional context for a district)
   year INTEGER NOT NULL,
   value NUMERIC NOT NULL,
-  ingested_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  UNIQUE (indicator_code, district_id, region, year)
+  ingested_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- A plain UNIQUE(indicator_code, district_id, region, year) doesn't work for
+-- region-level rows: district_id is NULL there, and Postgres treats NULL as
+-- never equal to NULL, so it wouldn't catch duplicates and ON CONFLICT
+-- upserts would silently insert a new row every re-ingest. COALESCE to a
+-- sentinel so the index — and ON CONFLICT targeting it — actually holds.
+ALTER TABLE indicator_values DROP CONSTRAINT IF EXISTS indicator_values_indicator_code_district_id_region_year_key;
+DROP INDEX IF EXISTS idx_indicator_values_unique;
+CREATE UNIQUE INDEX idx_indicator_values_unique
+  ON indicator_values (indicator_code, COALESCE(district_id, -1), COALESCE(region, ''), year);
 
 -- Model/composite outputs, always traceable back to the indicator versions that produced them.
 CREATE TABLE IF NOT EXISTS predictions (

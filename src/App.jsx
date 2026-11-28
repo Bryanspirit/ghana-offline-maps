@@ -1,5 +1,19 @@
+import { lazy, Suspense } from "react"
 import { createBrowserRouter, RouterProvider, useRouteError } from "react-router-dom"
-import { AdvancedInteractionsMap, AppLayout, BasicInteractionsMap, GeneralPurposeMap, LandingPage, LayeredLayers, MapboxLayersMap, GssStatsDashboard, InsightsMap } from "./pages";
+import AppLayout from "./pages/AppLayout"
+import LandingPage from "./pages/LandingPage"
+
+// Lazy-loaded directly from their own files (not the ./pages barrel) so each
+// becomes its own chunk — importing through the barrel would pull every page
+// (and maplibre-gl, pulled in by most of them) into one bundle regardless.
+const GeneralPurposeMap = lazy(() => import("./pages/GeneralPurposeMap"));
+const BasicInteractionsMap = lazy(() => import("./pages/BasicInteractionsMap"));
+const AdvancedInteractionsMap = lazy(() => import("./pages/AdvancedInteractionsMap"));
+const MapboxLayersMap = lazy(() => import("./pages/MapboxLayersMap"));
+const LayeredLayers = lazy(() => import("./pages/LayeredLayers"));
+const GssStatsDashboard = lazy(() => import("./pages/GssStatsDashboard"));
+const InsightsMap = lazy(() => import("./pages/InsightsMap"));
+const CountryComparison = lazy(() => import("./pages/CountryComparison"));
 
 const RouteErrorPage = () => {
   const error = useRouteError();
@@ -16,6 +30,19 @@ const RouteErrorPage = () => {
   );
 };
 
+// Shown briefly while a lazy page's chunk downloads (fast on repeat visits — cached).
+const RouteLoading = () => (
+  <div className="min-h-screen flex items-center justify-center bg-slate-950">
+    <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-cyan-500" />
+  </div>
+);
+
+const lazyRoute = (Component) => (
+  <Suspense fallback={<RouteLoading />}>
+    <Component />
+  </Suspense>
+);
+
 const mapRouter = createBrowserRouter([
   {
     path: "/",
@@ -28,31 +55,35 @@ const mapRouter = createBrowserRouter([
       },
       {
         path: "/general-map",
-        element: <GeneralPurposeMap />
+        element: lazyRoute(GeneralPurposeMap)
       },
       {
         path: "/basic-interactions-map",
-        element: <BasicInteractionsMap />
+        element: lazyRoute(BasicInteractionsMap)
       },
       {
         path: "/advanced-interactions-map",
-        element: <AdvancedInteractionsMap />
+        element: lazyRoute(AdvancedInteractionsMap)
       },
       {
         path: "/mapbox-layers-map",
-        element: <MapboxLayersMap />
+        element: lazyRoute(MapboxLayersMap)
       },
       {
         path: "/mapbox-layered-layers-map",
-        element: <LayeredLayers />
+        element: lazyRoute(LayeredLayers)
       },
       {
         path: "/gss-stats",
-        element: <GssStatsDashboard />
+        element: lazyRoute(GssStatsDashboard)
       },
       {
         path: "/insights",
-        element: <InsightsMap />
+        element: lazyRoute(InsightsMap)
+      },
+      {
+        path: "/countries",
+        element: lazyRoute(CountryComparison)
       },
     ]
   },

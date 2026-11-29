@@ -10,7 +10,7 @@ in Sub-Saharan Africa: A Ghana Prototype**
 | | |
 |---|---|
 | Live app | https://bryanspirit.github.io/ghana-offline-maps/ |
-| Pitch deck (PDF) | https://drive.google.com/file/d/10M1WpBh-Iqu6gfAD4SQbzgTLa8-Vjya8/view?usp=drivesdk |
+| Pitch deck (PDF) | https://drive.google.com/file/d/1RRIfP0rBwP2qnonrV0_WGe9Ty3J6vMFn/view?usp=drivesdk |
 | Demo video |https://drive.google.com/file/d/1YYJlU0g8WCT9XZQU6O8ZH5NghKBPKTHl/view?usp=drivesdk|
 | Proposal |https://drive.google.com/file/d/1-T6n4g8EfoVLMicLwNmPQcL1QKIVy18H/view?usp=drivesdk|
 

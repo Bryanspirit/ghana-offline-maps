@@ -65,4 +65,8 @@ services:
       - backend
 
 volumes:
+  # Named explicitly so the database survives the project folder being renamed
+  # (Compose otherwise prefixes volumes with the folder name). This is the
+  # volume created when the folder was called "maptesting".
   godseye-pgdata:
+    name: maptesting_godseye-pgdata

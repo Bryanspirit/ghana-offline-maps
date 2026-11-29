@@ -62,6 +62,9 @@ the notebooks' output files. It computes nothing itself.
 | Lending Planner | `04_lending_planner.ipynb` | Green farm-finance opportunity score, channel/product rules `src/data/lendingRules.json`, sourced green-practice impact `src/data/practiceImpact.json` |
 | Compare Countries | `05_compare_countries.ipynb` | Country indicators (Findex, IMF FAS, WDI) and the cross-country driver model |
 
+**New collaborator? Start with [docs/DATA_ACCESS.md](docs/DATA_ACCESS.md)**: how to get each
+data source (the Findex microdata needs your own free World Bank account) and rebuild everything.
+
 `server/ml/README.md` traces each UI element to its notebook, and
 `server/ml/output/lineage.json` records which notebook wrote each artifact (with a hash).
 

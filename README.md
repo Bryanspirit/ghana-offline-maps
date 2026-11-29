@@ -4,6 +4,16 @@
 Learning Algorithms: Advancing Financial Inclusion (SDG 8.10) and Sustainable Production (SDG 12)
 in Sub-Saharan Africa: A Ghana Prototype**
 
+**Team CodeNova:** Bryan · Yasmin · Dami
+10Alytics Global Hackathon 2026, Finance track (SDG 8.10 and SDG 12)
+
+| | |
+|---|---|
+| Live app | https://bryanspirit.github.io/ghana-offline-maps/ |
+| Pitch deck (PDF) | https://drive.google.com/file/d/10M1WpBh-Iqu6gfAD4SQbzgTLa8-Vjya8/view?usp=drivesdk |
+| Demo video |https://drive.google.com/file/d/1YYJlU0g8WCT9XZQU6O8ZH5NghKBPKTHl/view?usp=drivesdk|
+| Proposal |https://drive.google.com/file/d/1-T6n4g8EfoVLMicLwNmPQcL1QKIVy18H/view?usp=drivesdk|
+
 **Live demo:** https://bryanspirit.github.io/ghana-offline-maps/ (static build, no backend; deployed by `.github/workflows/pages.yml` on every push)
 
 **District intelligence for sustainable farm finance.** AgriPulse maps food-system pressure across

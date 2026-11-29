@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import DistrictsData from "../geoData/District_272.json";
 import { apiUrl } from "../utils/api";
 import {
@@ -70,6 +70,13 @@ const LIKELIHOODS = [
   { target: "account", label: "Any account (incl. mobile money)" },
   { target: "borrowed_formal", label: "Borrowed formally last year" },
 ];
+
+const scrollParent = (el) => {
+  for (let n = el?.parentElement; n; n = n.parentElement) {
+    if (/(auto|scroll)/.test(getComputedStyle(n).overflowY)) return n;
+  }
+  return null;
+};
 
 const pct = (p) => `${Math.round(p * 100)}%`;
 
@@ -187,11 +194,26 @@ const DistrictContext = ({ district }) => {
  * @param {string} [props.initialDistrict] - pre-selects a district (and re-selects it if it changes)
  * @param {string[]} [props.shortlist] - district names listed first in the district picker
  * @param {(record: object) => void} [props.onSave] - shows "Add to plan" and receives the assessment
+ * @param {boolean} [props.stickyScore] - on lg+, pins the score card to the top of the scrolling page
  */
-const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
+const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave, stickyScore = false }) => {
   const validDistrict = (d) => (d && DISTRICTS.some((x) => x.name === d) ? d : "");
   const [form, setForm] = useState(() => ({ ...BLANK, district: validDistrict(initialDistrict) }));
   const [savedFlash, setSavedFlash] = useState(false);
+  const scoreRef = useRef(null);
+  const [scoreStuck, setScoreStuck] = useState(false);
+  // The card is "stuck" once its top edge is pushed 1px past the scroller's top.
+  useEffect(() => {
+    const el = scoreRef.current;
+    if (!stickyScore || !el || typeof IntersectionObserver === "undefined") return undefined;
+    const io = new IntersectionObserver(([e]) => setScoreStuck(e.intersectionRatio < 1), {
+      root: scrollParent(el),
+      rootMargin: "-1px 0px 0px 0px",
+      threshold: [1],
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [stickyScore]);
   useEffect(() => {
     if (validDistrict(initialDistrict)) setForm((f) => ({ ...f, district: initialDistrict }));
   }, [initialDistrict]);
@@ -237,9 +259,11 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
             </button>
           </div>
 
-        <div className="mt-5 grid gap-5 lg:grid-cols-2">
+        {/* One column below lg (profile, finances, practices, results). From lg up the
+            inputs sit left and the results right, with practices directly under the score. */}
+        <div className="mt-5 grid gap-x-5 gap-y-4 lg:grid-cols-2 lg:items-start">
           {/* ---- Inputs ---- */}
-          <div className="space-y-4">
+          <div className="space-y-4 lg:col-start-1 lg:row-start-1">
             <Fieldset title="Farmer profile">
               <label className="block text-xs font-medium text-gray-600">
                 Farmer name or ID (optional)
@@ -304,7 +328,12 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
                 onChange={(v) => setFinance({ foodOnCredit: v })}
               />
             </Fieldset>
+          </div>
 
+          {/* Right column. DOM order is practices, recommendation, score, context (inputs
+              before outputs when stacked); from lg up `order` puts the results first. */}
+          <div className="flex flex-col gap-4 lg:col-start-2 lg:row-start-1">
+          <div className="order-1 lg:order-3">
             <Fieldset title="Farm practices" hint={`Each practice earns points. ${GREEN_THRESHOLD}+ unlocks green loan terms.`}>
               {PRACTICES.map((p) => (
                 <Toggle
@@ -319,8 +348,7 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
           </div>
 
           {/* ---- Results ---- */}
-          <div className="space-y-4 lg:sticky lg:top-4 lg:self-start" aria-live="polite">
-            <section className="rounded-xl border-2 border-emerald-500 bg-white p-4">
+            <section className="order-2 rounded-xl border-2 border-emerald-500 bg-white p-4 lg:order-1" aria-live="polite">
               <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
                 Recommended next step{form.name ? ` for ${form.name.split(" ")[0]}` : ""}
               </p>
@@ -389,7 +417,13 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
               </ul>
             </section>
 
-            <section className="rounded-xl border border-gray-200 bg-white p-4">
+            <section
+              ref={scoreRef}
+              aria-live="polite"
+              className={`order-3 rounded-xl border border-gray-200 bg-white p-4 lg:order-2 ${
+                stickyScore ? "lg:sticky lg:top-0 lg:z-10" : ""
+              } ${stickyScore && scoreStuck ? "lg:rounded-t-none lg:border-b-gray-300 lg:shadow-sm" : ""}`}
+            >
               <div className="flex items-baseline justify-between">
                 <h3 className="text-sm font-semibold text-gray-900">Sustainability score</h3>
                 <span className="text-2xl font-bold text-gray-900">
@@ -412,6 +446,7 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
               </p>
             </section>
 
+            <div className="order-4 space-y-4" aria-live="polite">
             <section className="rounded-xl border border-gray-200 bg-white p-4">
               <h3 className="text-sm font-semibold text-gray-900">How likely are people like this to be banked?</h3>
               <p className="mt-0.5 text-xs text-gray-500">
@@ -450,6 +485,7 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
               Ghanaian respondents). The sustainability points and product ladder are lending rules that a lender can
               configure. They are not model predictions. Example farmers are illustrative.
             </p>
+            </div>
           </div>
         </div>
     </div>

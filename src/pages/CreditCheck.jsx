@@ -17,7 +17,7 @@ const CreditCheck = () => {
           </p>
         </header>
         <div className="mt-3">
-          <CreditCheckTool initialDistrict={params.get("district") ?? ""} />
+          <CreditCheckTool stickyScore initialDistrict={params.get("district") ?? ""} />
         </div>
       </div>
     </div>

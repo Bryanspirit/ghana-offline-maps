@@ -78,6 +78,16 @@ const scrollParent = (el) => {
   return null;
 };
 
+// Short names for the "Add ..." suggestion buttons (the practice labels are full sentences).
+const SHORT_NAMES = {
+  weather_info: "weather advice",
+  efficient_water: "drip irrigation",
+  soil_care: "composting",
+  improved_seed: "improved seed",
+  storage: "hermetic storage",
+  no_burning: "agroforestry",
+};
+
 const pct = (p) => `${Math.round(p * 100)}%`;
 
 const Fieldset = ({ title, hint, children }) => (
@@ -236,6 +246,10 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave, stickyS
   const reasons = explain("account_fin", x).slice(0, 4);
   const rec = recommend({ hasPhone: form.hasPhone, finance: form.finance, practices: form.practices });
   const score = sustainabilityScore(form.practices);
+  // Unticked practices, biggest points first (stable, so ties keep list order); top 3.
+  const suggestions = PRACTICES.filter((p) => !form.practices[p.id])
+    .sort((a, b) => b.points - a.points)
+    .slice(0, 3);
   const district = DISTRICTS.find((d) => d.name === form.district) ?? null;
   const step = LADDER[rec.stepIndex];
 
@@ -435,15 +449,25 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave, stickyS
                 <div className="absolute inset-y-0 left-0 rounded bg-emerald-600" style={{ width: `${score}%` }} />
                 <div className="absolute -top-1 h-4 w-0.5 bg-gray-800" style={{ left: `${GREEN_THRESHOLD}%` }} />
               </div>
-              <p className="mt-1.5 text-xs text-gray-600">
-                {rec.greenTerms
-                  ? "✓ Qualifies for green loan terms."
-                  : `${GREEN_THRESHOLD - score} more points unlock green loan terms. Biggest gains: ${PRACTICES.filter((p) => !form.practices[p.id])
-                      .sort((a, b) => b.points - a.points)
-                      .slice(0, 2)
-                      .map((p) => p.label.split(",")[0].toLowerCase())
-                      .join(" or ")}.`}
-              </p>
+              {rec.greenTerms ? (
+                <p className="mt-2 text-xs font-medium text-emerald-700">✓ Qualifies for green loan terms</p>
+              ) : (
+                <div className="mt-2">
+                  <p className="text-xs text-gray-600">{GREEN_THRESHOLD - score} points to green terms:</p>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {suggestions.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => setPractice(p.id, true)}
+                        className="rounded-full border border-emerald-300 bg-white px-3 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1"
+                      >
+                        Add {SHORT_NAMES[p.id]}, +{p.points}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </section>
 
             <div className="order-4 space-y-4" aria-live="polite">

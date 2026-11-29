@@ -1,5 +1,10 @@
 {
- "generated_at": "2026-11-28T17:06:51+00:00",
+ "generated_at": "2026-11-29T01:39:25+00:00",
+ "provenance": {
+  "notebook": "server/ml/notebooks/05_compare_countries.ipynb",
+  "generated_at": "2026-11-29T01:39:25+00:00",
+  "git_commit": "aac4c6e"
+ },
  "sources": {
   "Findex 2025": "World Bank Global Findex Database 2025 microdata (weighted country rates)",
   "IMF FAS": "IMF Financial Access Survey, most recent year 2018 or later",

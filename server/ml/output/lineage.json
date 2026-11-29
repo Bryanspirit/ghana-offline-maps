@@ -1,0 +1,263 @@
+{
+  "artifacts": {
+    "server/ml/output/country_indicators.json": {
+      "produced_by": {
+        "server/ml/notebooks/05_compare_countries.ipynb": {
+          "description": "Per economy: Findex rates, IMF FAS access points, GDP; world/SSA averages; driver models",
+          "inputs": [
+            "data/raw/<Findex 2025 microdata>",
+            "IMF FAS API",
+            "World Bank WDI API"
+          ],
+          "used_by": [
+            "Compare Countries",
+            "Lending Planner"
+          ],
+          "served_as": "/api/countries"
+        }
+      },
+      "sha256": "67218e3f90c86810d45feef7262238ae99057c5281c2d0d42f4960350062cd93",
+      "generated_at": "2026-11-29T01:39:25+00:00",
+      "git_commit": "aac4c6e"
+    },
+    "server/ml/output/district_census_profile.csv": {
+      "produced_by": {
+        "server/ml/notebooks/02_explore_map.ipynb": {
+          "description": "Per GSS area: adults 15+, phone ownership, urban, secondary+, female, farmers 15+, farmer share",
+          "inputs": [
+            "GSS PHC 2021 ICT ownmobile_table",
+            "GSS PHC 2021 industry_table"
+          ],
+          "used_by": [
+            "Explore Map",
+            "District Insights",
+            "Lending Planner",
+            "Credit Check"
+          ],
+          "served_as": "merged into output/district_estimates.csv by notebook 03"
+        }
+      },
+      "sha256": "f1499b187be3087bae9777071949dd03a60cb558c6fe21731c19339e5a799043",
+      "generated_at": "2026-11-29T01:38:35+00:00",
+      "git_commit": "aac4c6e"
+    },
+    "server/ml/output/district_estimates.csv": {
+      "produced_by": {
+        "server/ml/notebooks/03_district_insights.ipynb": {
+          "description": "Per GSS area: census profile + MRP estimates (account, formal account, borrowing, farmer rates, reachable unbanked farmers) + finance-access percentile & band",
+          "inputs": [
+            "output/models/*.pkl",
+            "output/district_census_profile.csv",
+            "GSS census cells"
+          ],
+          "used_by": [
+            "District Insights",
+            "Explore Map",
+            "Lending Planner",
+            "Credit Check"
+          ],
+          "served_as": "/api/districts/summary?model=finance_access_v1, /api/districts/finance, /api/districts/insights (loaded by server/src/ingestFinanceModel.js)"
+        }
+      },
+      "sha256": "23583e91319c0bf8ce3e0bea10ece19b0e1e4ee228a09307281dbd2c1390b4f1",
+      "generated_at": "2026-11-29T01:38:50+00:00",
+      "git_commit": "aac4c6e"
+    },
+    "server/ml/output/district_population.csv": {
+      "produced_by": {
+        "server/ml/notebooks/02_explore_map.ipynb": {
+          "description": "Per map district: GSS label match, population 2010/2021, CAGR, population-pressure percentile & band",
+          "inputs": [
+            "GSS PHC 2021 population_table",
+            "GSS PHC 2010 ethnic_table",
+            "src/geoData/District_272.json"
+          ],
+          "used_by": [
+            "Explore Map",
+            "District Insights",
+            "Credit Check"
+          ],
+          "served_as": "/api/districts/indicator?code=population_total|population_growth_cagr, /api/districts/insights (loaded by server/src/ingestPopulation.js)"
+        }
+      },
+      "sha256": "33137b4d092f7369594732c2c56d790c84d4ea38ea74d812e1ac0d8ade7eab4e",
+      "generated_at": "2026-11-29T01:38:35+00:00",
+      "git_commit": "aac4c6e"
+    },
+    "server/ml/output/food_security_signal.csv": {
+      "produced_by": {
+        "server/ml/notebooks/03_district_insights.ipynb": {
+          "description": "Per map district: food-system pressure composite score & band",
+          "inputs": [
+            "output/district_population.csv",
+            "output/region_agriculture.csv"
+          ],
+          "used_by": [
+            "District Insights",
+            "Explore Map"
+          ],
+          "served_as": "/api/districts/summary?model=food_security_signal_v1 (loaded by server/src/computeFoodSecuritySignal.js)"
+        }
+      },
+      "sha256": "2e1b80b0d3a18190f3c2c92a7b4b8d2651a9e69b188f7308a8b8ed47b67e8340",
+      "generated_at": "2026-11-29T01:38:50+00:00",
+      "git_commit": "aac4c6e"
+    },
+    "server/ml/output/lending_opportunity.csv": {
+      "produced_by": {
+        "server/ml/notebooks/04_lending_planner.ipynb": {
+          "description": "Per GSS district: green farm-finance opportunity percentile & band, with its inputs",
+          "inputs": [
+            "output/district_estimates.csv"
+          ],
+          "used_by": [
+            "Lending Planner",
+            "District Insights",
+            "Explore Map"
+          ],
+          "served_as": "/api/districts/finance, /api/districts/summary?model=green_finance_opportunity_v1 (loaded by server/src/ingestFinanceModel.js)"
+        }
+      },
+      "sha256": "449954bb31cc6c1e5dc8d6f27804f537135c0b951a263f8a222f94e4da5e8276",
+      "generated_at": "2026-11-29T01:39:04+00:00",
+      "git_commit": "aac4c6e"
+    },
+    "server/ml/output/model_card.json": {
+      "produced_by": {
+        "server/ml/notebooks/01_credit_check.ipynb": {
+          "description": "Training section: data, features, CV metrics, chosen model, Ghana drivers",
+          "inputs": [
+            "data/raw/<Findex 2025 microdata>"
+          ],
+          "used_by": [
+            "District Insights",
+            "Explore Map"
+          ],
+          "served_as": "/api/models/finance"
+        },
+        "server/ml/notebooks/03_district_insights.ipynb": {
+          "description": "Poststratification, national profile, validation and food-signal sections",
+          "inputs": [
+            "output/district_estimates.csv"
+          ],
+          "used_by": [
+            "District Insights",
+            "Explore Map"
+          ],
+          "served_as": "/api/models/finance"
+        },
+        "server/ml/notebooks/04_lending_planner.ipynb": {
+          "description": "Green farm-finance opportunity section (weights)",
+          "inputs": [
+            "output/lending_opportunity.csv"
+          ],
+          "used_by": [
+            "District Insights",
+            "Explore Map",
+            "Lending Planner"
+          ],
+          "served_as": "/api/models/finance"
+        }
+      },
+      "sha256": "f2591606540d040f13ffed22a23f8f212b02503df9e36d676e8bdd84c8e91e78",
+      "generated_at": "2026-11-29T01:39:04+00:00",
+      "git_commit": "aac4c6e"
+    },
+    "server/ml/output/region_agriculture.csv": {
+      "produced_by": {
+        "server/ml/notebooks/03_district_insights.ipynb": {
+          "description": "Per region: population in agricultural households, share, percentile",
+          "inputs": [
+            "GSS Census of Agriculture table 3.2",
+            "GSS PHC 2021 population_table"
+          ],
+          "used_by": [
+            "District Insights",
+            "Explore Map"
+          ],
+          "served_as": "/api/districts/insights (loaded by server/src/ingestAgriculture.js)"
+        }
+      },
+      "sha256": "26b0e8eab6a063e1c13b7a72a2fef36185f7dd2d13ed39d4e9421ca1ac524b68",
+      "generated_at": "2026-11-29T01:38:50+00:00",
+      "git_commit": "aac4c6e"
+    },
+    "src/data/creditModel.json": {
+      "produced_by": {
+        "server/ml/notebooks/01_credit_check.ipynb": {
+          "description": "Browser logistic scorer (Ghana intercept folded in) + Ghana feature means",
+          "inputs": [
+            "data/raw/<Findex 2025 microdata>"
+          ],
+          "used_by": [
+            "Credit Check"
+          ],
+          "served_as": "import src/data/creditModel.json (src/utils/creditCheck.js)"
+        }
+      },
+      "sha256": "0b6be03aea2ba02911ade2ca2d653f9ef06fa0d623c2539cd8d37e25c15b1441",
+      "generated_at": "2026-11-29T01:38:20+00:00",
+      "git_commit": "aac4c6e"
+    },
+    "src/data/landingStory.json": {
+      "produced_by": {
+        "server/ml/notebooks/00_problem_discovery.ipynb": {
+          "description": "Every statistic and chart series on the landing page: problem, evidence, why Ghana, solution, impact",
+          "inputs": [
+            "data/raw/<Findex 2025 microdata>",
+            "IMF FAS",
+            "World Bank WDI",
+            "output/district_estimates.csv",
+            "src/data/practiceImpact.json",
+            "output/district_population.csv",
+            "output/model_card.json",
+            "output/lending_opportunity.csv"
+          ],
+          "used_by": [
+            "Landing page"
+          ],
+          "served_as": "import src/data/landingStory.json (src/pages/LandingPage.jsx)"
+        }
+      },
+      "sha256": "d45dda0ead5687408519f5b364258705b150a4b5a8374287e637f71b5eb6e4dc",
+      "generated_at": "2026-11-29T02:35:27+00:00",
+      "git_commit": "aac4c6e"
+    },
+    "src/data/lendingRules.json": {
+      "produced_by": {
+        "server/ml/notebooks/04_lending_planner.ipynb": {
+          "description": "Channel and entry-product thresholds (business rules, not model output)",
+          "inputs": [
+            "output/district_estimates.csv (threshold justification)"
+          ],
+          "used_by": [
+            "Lending Planner"
+          ],
+          "served_as": "import src/data/lendingRules.json (src/utils/lendingPlan.js)"
+        }
+      },
+      "sha256": "4e24c01fa65b115c7d2363cd4d2a52136531382203c0dd2d968e3a91f9bd2a7c",
+      "generated_at": "2026-11-29T01:39:04+00:00",
+      "git_commit": "aac4c6e"
+    },
+    "src/data/practiceImpact.json": {
+      "produced_by": {
+        "server/ml/notebooks/04_lending_planner.ipynb": {
+          "description": "Green practices: lender points + sourced effect sizes and per-hectare resource/waste impact",
+          "inputs": [
+            "published sources cited per practice (FAO, World Bank, Nature Food, Science, Frontiers, Feed the Future)"
+          ],
+          "used_by": [
+            "Credit Check",
+            "Lending Planner",
+            "Landing page"
+          ],
+          "served_as": "import src/data/practiceImpact.json (src/utils/creditCheck.js, src/utils/lendingPlan.js)"
+        }
+      },
+      "sha256": "6dd4329cee8c238edc1b5c49ea7df0613c89f11fa23a6f55145ee1bc4add8957",
+      "generated_at": "2026-11-29T01:39:04+00:00",
+      "git_commit": "aac4c6e"
+    }
+  }
+}

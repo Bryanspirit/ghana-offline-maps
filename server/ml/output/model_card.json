@@ -1,5 +1,22 @@
 {
-  "generated_at": "2026-11-28T17:19:17+00:00",
+  "generated_at": "2026-11-29T01:38:19+00:00",
+  "provenance": {
+    "training": {
+      "notebook": "server/ml/notebooks/01_credit_check.ipynb",
+      "generated_at": "2026-11-29T01:38:19+00:00",
+      "git_commit": "aac4c6e"
+    },
+    "poststratification": {
+      "notebook": "server/ml/notebooks/03_district_insights.ipynb",
+      "generated_at": "2026-11-29T01:38:50+00:00",
+      "git_commit": "aac4c6e"
+    },
+    "green_finance_opportunity": {
+      "notebook": "server/ml/notebooks/04_lending_planner.ipynb",
+      "generated_at": "2026-11-29T01:39:04+00:00",
+      "git_commit": "aac4c6e"
+    }
+  },
   "training_data": "World Bank Global Findex Database 2025 microdata (Sub-Saharan Africa)",
   "countries": [
     "BEN",
@@ -409,6 +426,13 @@
       ]
     }
   },
+  "national_profile": {
+    "phone_ownership_pct": 86.75649304626283,
+    "urban_pct": 61.4247229350908,
+    "secondary_plus_pct": 68.3496097121349,
+    "farmer_share_pct": 15.822417086805897,
+    "account_fin_pct": 41.782753579817964
+  },
   "poststratification": {
     "census": "GSS 2021 Population & Housing Census (ICT ownership + industry of employment cubes)",
     "n_districts": 278,
@@ -437,5 +461,21 @@
         "findex_observed_pct": 18.1
       }
     }
+  },
+  "food_security_signal": {
+    "weights": {
+      "population_growth": 0.6,
+      "agricultural_coverage": 0.4
+    },
+    "n_districts": 272,
+    "note": "Agricultural share is regional context (GCA is only published at region level), applied to every district in that region, not a district-measured figure."
+  },
+  "green_finance_opportunity": {
+    "weights": {
+      "reachable_unbanked_farmers": 0.7,
+      "farmer_digital_info": 0.3
+    },
+    "n_districts": 278,
+    "note": "Weighted percentile ranks of the reachable-unbanked share of adults and of farmers' digital farm-info use. A ranking for prioritisation, not a predicted outcome."
   }
 }

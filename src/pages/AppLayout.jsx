@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FaBars, FaSeedling, FaTimes } from 'react-icons/fa';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 
 // Nav destinations, rendered as active-aware toggle buttons. The Mapbox
 // tutorial pages (basic/advanced/layers) still have routes in App.jsx but are
@@ -26,6 +26,9 @@ const mobileLink = ({ isActive }) =>
 
 const AppLayout = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(true); // State to handle mobile menu toggle
+  // The landing page is a self-contained story: it hides the app's tab links and
+  // offers a floating "View the application" button instead.
+  const onLanding = useLocation().pathname === '/';
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -41,6 +44,7 @@ const AppLayout = () => {
           AgriPulse
         </Link>
 
+        {!onLanding && (<>
         {/* Menu for larger screens (Desktop) */}
         <div className='hidden lg:flex gap-2 items-center'>
           {NAV_ITEMS.map((item) => (
@@ -65,6 +69,7 @@ const AppLayout = () => {
               </NavLink>
             ))}
         </div>
+        </>)}
       </nav>
 
 

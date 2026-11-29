@@ -1,19 +1,24 @@
 // Lending Planner: turns a shortlist of districts into a lending plan.
 // Channel and entry-product suggestions are lending RULES (configurable), built
 // on the model's district estimates — they are labelled as such in the UI.
+// The thresholds are set, next to the data that justifies them, in
+// server/ml/notebooks/04_lending_planner.ipynb, which exports them here.
+import LENDING_RULES from "../data/lendingRules.json";
+import { PRACTICES, practiceImpact } from "./creditCheck";
 
 /** Delivery channel by phone ownership: who can be reached, and how. */
-export const channelFor = (d) => {
-  if (d.phone_ownership_pct >= 85) return "Mobile money app & USSD";
-  if (d.phone_ownership_pct >= 70) return "USSD + mobile money agents";
-  return "Agent-assisted field officers";
+export const channelFor = (d, rules = LENDING_RULES) => {
+  const { field, tiers } = rules.channel;
+  const tier = tiers.find((t) => d[field] >= t.min);
+  return tier ? tier.label : rules.channel.default;
 };
 
 /** First product to launch, from how banked the district's farmers already are. */
-export const entryProductFor = (d) => {
-  if (d.farmer_formal_account_pct < 35) return "Digital savings + crop payments";
-  if (d.farmer_digital_info_pct >= 20) return "Input credit, then green asset pilot";
-  return "Seasonal input credit";
+export const entryProductFor = (d, rules = LENDING_RULES) => {
+  const rule = rules.entry_product.rules.find((r) =>
+    ("below" in r && d[r.field] < r.below) || ("at_least" in r && d[r.field] >= r.at_least)
+  );
+  return rule ? rule.label : rules.entry_product.default;
 };
 
 export const summarizePlan = (rows) => {
@@ -61,6 +66,46 @@ export const PIPELINE_STEPS = [
   ["green_asset", "Green asset loan"],
 ];
 
+/**
+ * Potential resource & waste impact of the assessed farmers' practices per season
+ * (sourced per-practice effects × each farmer's hectares). Farmers saved before
+ * practices were recorded count towards `unrecorded`, not the totals.
+ */
+/**
+ * @param farmers         assessed farmers ({ practices: [ids], hectares, harvestTonnes? })
+ * @param avgHarvestTonnes optional harvest per farmer per season (t), used when a farmer
+ *                         has no harvestTonnes of their own. Without either, Ghana's
+ *                         average maize yield × the farmer's hectares is used.
+ * @returns { grainLossAvoidedT, waterSavedL, extraHarvestT, hectares, farmers,
+ *            unrecorded, harvestBasis: "recorded" | "average" | "yield", sources[] }
+ */
+export const summarizeImpact = (farmers, avgHarvestTonnes) => {
+  const recorded = farmers.filter((f) => Array.isArray(f.practices));
+  const totals = recorded.reduce(
+    (acc, f) => {
+      const i = practiceImpact(f.practices, f.hectares, f.harvestTonnes ?? avgHarvestTonnes);
+      return {
+        grainLossAvoidedT: acc.grainLossAvoidedT + i.grainLossAvoidedT,
+        waterSavedL: acc.waterSavedL + i.waterSavedL,
+        extraHarvestT: acc.extraHarvestT + i.extraHarvestT,
+      };
+    },
+    { grainLossAvoidedT: 0, waterSavedL: 0, extraHarvestT: 0 }
+  );
+  const used = new Set(recorded.flatMap((f) => f.practices));
+  return {
+    ...totals,
+    hectares: recorded.reduce((s, f) => s + (Number(f.hectares) || 0), 0),
+    farmers: recorded.length,
+    unrecorded: farmers.length - recorded.length,
+    // What the harvest-based figures rest on, so the UI can say so.
+    harvestBasis: recorded.some((f) => Number(f.harvestTonnes) > 0)
+      ? "recorded"
+      : Number(avgHarvestTonnes) > 0 ? "average" : "yield",
+    sources: PRACTICES.filter((p) => used.has(p.id)).map((p) => ({ id: p.id, label: p.label, claim: p.claim, source: p.source, url: p.url })),
+  };
+};
+
 export const summarizePipeline = (farmers) => ({
   total: farmers.length,
   byStep: Object.fromEntries(PIPELINE_STEPS.map(([id]) => [id, farmers.filter((f) => f.step === id).length])),
@@ -88,6 +133,12 @@ export const planNarrative = (rows, farmers) => {
     const steps = PIPELINE_STEPS.filter(([id]) => p.byStep[id] > 0).map(([id, label]) => `${p.byStep[id]} for ${label.toLowerCase()}`);
     parts.push(
       `Field assessments so far: ${p.total} farmer${p.total === 1 ? "" : "s"}, with ${steps.join(", ")}. ${p.greenTerms} qualif${p.greenTerms === 1 ? "ies" : "y"} for green loan terms.${p.cautions ? ` ${p.cautions} ${p.cautions === 1 ? "shows" : "show"} cash-flow stress (buying food on credit) and should receive smaller first loans.` : ""}`
+    );
+  }
+  const impact = summarizeImpact(farmers);
+  if (impact.farmers > 0 && (impact.grainLossAvoidedT || impact.waterSavedL || impact.extraHarvestT)) {
+    parts.push(
+      `Their recorded practices could avoid about ${impact.grainLossAvoidedT.toFixed(1)} t of grain loss, save ${(impact.waterSavedL / 1e6).toFixed(1)} million litres of irrigation water and add ${impact.extraHarvestT.toFixed(1)} t of harvest per season (sourced estimates, upper bound).`
     );
   }
   parts.push("Farmer counts and access rates are model estimates (World Bank Findex 2025 applied to the GSS 2021 census).");

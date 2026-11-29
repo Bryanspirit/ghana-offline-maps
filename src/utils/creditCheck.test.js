@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { explain, recommend, scoreTarget, sustainabilityScore, toFeatures, PRACTICES } from "./creditCheck";
+import { explain, recommend, scoreTarget, sustainabilityScore, toFeatures, PRACTICES, practiceImpact } from "./creditCheck";
 
 const base = { female: false, urban: false, hasPhone: true, farmer: true, educ: 1, ageBin: "35-44" };
 const noPractices = Object.fromEntries(PRACTICES.map((p) => [p.id, false]));
@@ -7,7 +7,7 @@ const allPractices = Object.fromEntries(PRACTICES.map((p) => [p.id, true]));
 const finance = { mobileMoney: false, bankAccount: false, repaidLoan: false, foodOnCredit: false };
 
 describe("model scoring", () => {
-  it("matches scikit-learn for a known profile (parity checked in train.py run)", () => {
+  it("matches scikit-learn for a known profile (parity checked in 01_credit_check.ipynb)", () => {
     // Profile from the Python parity check: female, rural, phone, farmer, 35-44, secondary.
     const x = toFeatures({ female: true, urban: false, hasPhone: true, farmer: true, ageBin: "35-44", educ: 2 });
     expect(scoreTarget("account_fin", x)).toBeCloseTo(0.5152, 3);
@@ -47,5 +47,27 @@ describe("product ladder", () => {
   it("flags food bought on credit as a caution", () => {
     const r = recommend({ hasPhone: true, finance: { ...finance, foodOnCredit: true }, practices: noPractices });
     expect(r.reasons.some((s) => s.includes("food on credit"))).toBe(true);
+  });
+});
+
+describe("practice impact (sourced effects from 04_lending_planner.ipynb)", () => {
+  it("every practice carries a source and a per-hectare effect", () => {
+    PRACTICES.forEach((p) => {
+      expect(p.url).toMatch(/^https?:\/\//);
+      expect(Object.keys(p.per_ha)).toHaveLength(1);
+    });
+  });
+
+  it("scales linearly with hectares and ignores unchosen practices", () => {
+    const one = practiceImpact(["storage"], 1);
+    const two = practiceImpact(["storage"], 2);
+    expect(one.grainLossAvoidedT).toBeGreaterThan(0);
+    expect(two.grainLossAvoidedT).toBeCloseTo(one.grainLossAvoidedT * 2);
+    expect(one.waterSavedL).toBe(0);
+    expect(practiceImpact([], 5)).toEqual({ grainLossAvoidedT: 0, waterSavedL: 0, extraHarvestT: 0 });
+  });
+
+  it("treats a missing or invalid farm size as zero", () => {
+    expect(practiceImpact(["efficient_water"], "").waterSavedL).toBe(0);
   });
 });

@@ -51,20 +51,20 @@ app.get('/api/districts/summary', asyncRoute(async (req, res) => {
 }));
 
 // The finance model's card: training data, CV metrics, national drivers and
-// validation against Findex. Written by the Python pipeline (server/ml).
+// validation against Findex. Written by server/ml/notebooks/01_credit_check.ipynb + 03_district_insights.ipynb.
 app.get('/api/models/finance', asyncRoute(async (_req, res) => {
   if (!existsSync(MODEL_CARD_PATH)) {
-    return res.status(404).json({ error: 'Finance model has not been trained yet — run the server/ml pipeline.' });
+    return res.status(404).json({ error: 'Finance model has not been trained yet — run the server/ml notebooks (python run_notebooks.py).' });
   }
   res.json(JSON.parse(await readFile(MODEL_CARD_PATH, 'utf8')));
 }));
 
 // Cross-country comparison: Findex 2025 country rates + IMF FAS + World Bank
-// GDP, with the cross-country driver model. Written by server/ml/country_indicators.py.
+// GDP, with the cross-country driver model. Written by server/ml/notebooks/05_compare_countries.ipynb.
 const COUNTRY_INDICATORS_PATH = join(ML_OUTPUT, 'country_indicators.json');
 app.get('/api/countries', asyncRoute(async (_req, res) => {
   if (!existsSync(COUNTRY_INDICATORS_PATH)) {
-    return res.status(404).json({ error: 'Country dataset not built yet — run server/ml/country_indicators.py.' });
+    return res.status(404).json({ error: 'Country dataset not built yet — run server/ml/notebooks/05_compare_countries.ipynb.' });
   }
   res.json(JSON.parse(await readFile(COUNTRY_INDICATORS_PATH, 'utf8')));
 }));

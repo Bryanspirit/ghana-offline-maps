@@ -1,5 +1,10 @@
 {
-  "generated_at": "2026-11-28T17:19:17+00:00",
+  "generated_at": "2026-11-29T01:38:19+00:00",
+  "provenance": {
+    "notebook": "server/ml/notebooks/01_credit_check.ipynb",
+    "generated_at": "2026-11-29T01:38:19+00:00",
+    "git_commit": "aac4c6e"
+  },
   "source": "World Bank Global Findex Database 2025 microdata (Sub-Saharan Africa)",
   "focus_country": "GHA",
   "features": [

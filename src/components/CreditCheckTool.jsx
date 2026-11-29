@@ -4,10 +4,12 @@ import { apiUrl } from "../utils/api";
 import {
   AGE_BINS,
   GREEN_THRESHOLD,
+  IMPACT_BASELINE,
   LADDER,
   MODEL_META,
   PRACTICES,
   explain,
+  practiceImpact,
   recommend,
   scoreTarget,
   sustainabilityScore,
@@ -27,6 +29,7 @@ const BLANK = {
   farmer: true,
   finance: { mobileMoney: false, bankAccount: false, repaidLoan: false, foodOnCredit: false },
   practices: EMPTY_PRACTICES,
+  hectares: IMPACT_BASELINE.typical_farm_ha.value,
 };
 
 // Illustrative farmers for the demo, not real people.
@@ -81,15 +84,26 @@ const Fieldset = ({ title, hint, children }) => (
   </fieldset>
 );
 
-const Toggle = ({ label, checked, onChange, hint }) => (
+const Toggle = ({ label, checked, onChange, hint, source }) => (
   <label className="flex cursor-pointer items-start gap-3">
     <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 h-4 w-4 accent-emerald-600" />
     <span className="text-sm text-gray-800">
       {label}
       {hint && <span className="block text-xs text-gray-500">{hint}</span>}
+      {source && (
+        <span className="block text-[11px] text-gray-500">
+          Evidence: {source.claim}.{" "}
+          <a href={source.url} target="_blank" rel="noreferrer" className="text-emerald-700 underline" onClick={(e) => e.stopPropagation()}>
+            {source.name}
+          </a>
+        </span>
+      )}
     </span>
   </label>
 );
+
+const tonnes = (t) => (t >= 1 ? `${t.toFixed(1)} t` : `${Math.round(t * 1000).toLocaleString()} kg`);
+const litres = (l) => (l >= 1e6 ? `${(l / 1e6).toFixed(1)} million L` : `${Math.round(l / 1000).toLocaleString()},000 L`);
 
 const Segmented = ({ label, value, onChange, options }) => (
   <div>
@@ -214,6 +228,8 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
   const reasons = explain("account_fin", x).slice(0, 4);
   const rec = recommend({ hasPhone: form.hasPhone, finance: form.finance, practices: form.practices });
   const score = sustainabilityScore(form.practices);
+  const activePractices = PRACTICES.filter((p) => form.practices[p.id]).map((p) => p.id);
+  const impact = practiceImpact(activePractices, form.hectares);
   const district = DISTRICTS.find((d) => d.name === form.district) ?? null;
   const step = LADDER[rec.stepIndex];
 
@@ -306,11 +322,24 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
             </Fieldset>
 
             <Fieldset title="Farm practices" hint={`Each practice earns points. ${GREEN_THRESHOLD}+ unlocks green loan terms.`}>
+              <label className="block text-xs font-medium text-gray-600">
+                Farm size (hectares)
+                <input
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  value={form.hectares}
+                  onChange={(e) => set({ hectares: e.target.value })}
+                  className="mt-1 block w-32 rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900"
+                />
+                <span className="mt-0.5 block font-normal text-gray-500">{IMPACT_BASELINE.typical_farm_ha.note}. Used for the impact estimate only.</span>
+              </label>
               {PRACTICES.map((p) => (
                 <Toggle
                   key={p.id}
                   label={`${p.label} (+${p.points})`}
                   hint={p.why}
+                  source={{ claim: p.claim, name: p.source, url: p.url }}
                   checked={form.practices[p.id]}
                   onChange={(v) => setPractice(p.id, v)}
                 />
@@ -366,6 +395,8 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
                         greenTerms: rec.greenTerms,
                         pFormal: likelihoods[0].value,
                         foodOnCredit: form.finance.foodOnCredit,
+                        practices: activePractices,
+                        hectares: Number(form.hectares) || 0,
                       });
                       setSavedFlash(true);
                       setTimeout(() => setSavedFlash(false), 1800);
@@ -411,6 +442,30 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
                       .join(" or ")}.`}
               </p>
             </section>
+
+            {activePractices.length > 0 && (
+              <section className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                <h3 className="text-sm font-semibold text-emerald-950">Potential resource impact per season</h3>
+                <dl className="mt-2 grid grid-cols-3 gap-2 text-sm">
+                  <div>
+                    <dt className="text-[11px] text-emerald-900/70">Grain loss avoided</dt>
+                    <dd className="font-semibold text-emerald-950">{impact.grainLossAvoidedT ? tonnes(impact.grainLossAvoidedT) : "–"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-emerald-900/70">Irrigation water saved</dt>
+                    <dd className="font-semibold text-emerald-950">{impact.waterSavedL ? litres(impact.waterSavedL) : "–"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-emerald-900/70">Extra harvest, same land</dt>
+                    <dd className="font-semibold text-emerald-950">{impact.extraHarvestT ? tonnes(impact.extraHarvestT) : "–"}</dd>
+                  </div>
+                </dl>
+                <p className="mt-2 text-[11px] leading-relaxed text-emerald-900/80">
+                  For {Number(form.hectares) || 0} ha of maize at Ghana&apos;s average yield, using each practice&apos;s published effect (sources
+                  beside each practice). Water applies to irrigated plots. Effects can overlap, so treat this as an upper bound.
+                </p>
+              </section>
+            )}
 
             <section className="rounded-xl border border-gray-200 bg-white p-4">
               <h3 className="text-sm font-semibold text-gray-900">How likely are people like this to be banked?</h3>

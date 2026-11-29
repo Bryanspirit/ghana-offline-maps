@@ -1,0 +1,121 @@
+{
+  "provenance": {
+    "notebook": "server/ml/notebooks/04_lending_planner.ipynb",
+    "generated_at": "2026-11-29T01:39:04+00:00",
+    "git_commit": "aac4c6e"
+  },
+  "green_threshold": 50,
+  "baseline": {
+    "maize_yield_t_ha": {
+      "value": 2.77,
+      "note": "Ghana national maize yield, 2024",
+      "source": "FAO via Our World in Data, Corn yields",
+      "url": "https://ourworldindata.org/grapher/maize-yields"
+    },
+    "storage_loss_share": {
+      "value": 0.1,
+      "note": "Post-harvest handling & storage loss, SSA grain (low end of APHLIS 10–12%)",
+      "source": "World Bank, Is post-harvest loss significant in Sub-Saharan Africa?",
+      "url": "https://www.worldbank.org/en/programs/africa-myths-and-facts/publication/is-post-harvest-loss-significant-in-sub-saharan-africa"
+    },
+    "crop_water_need_mm": {
+      "value": 500,
+      "note": "Maize seasonal water need, low end of FAO's 500–800 mm",
+      "source": "FAO Irrigation Water Management: crop water needs",
+      "url": "https://www.fao.org/4/s2022e/s2022e07.htm"
+    },
+    "typical_farm_ha": {
+      "value": 2.0,
+      "note": "Most Ghanaian holdings are under 2 ha (FAO)",
+      "source": "FAO Ghana at a glance",
+      "url": "https://www.fao.org/ghana/our-office/ghana-at-a-glance/en"
+    }
+  },
+  "practices": [
+    {
+      "id": "weather_info",
+      "label": "Uses weather or farming advice by phone/radio",
+      "points": 15,
+      "why": "Plans planting around climate risk",
+      "impact": "yield",
+      "effect": 0.04,
+      "claim": "Digital agricultural advice raised yields by about 4% (meta-analysis; general advice, not weather-only)",
+      "source": "Fabregas, Kremer & Schilbach (2019), Science 366(6471)",
+      "url": "https://doi.org/10.1126/science.aay3038",
+      "per_ha": {
+        "extra_harvest_t": 0.111
+      }
+    },
+    {
+      "id": "efficient_water",
+      "label": "Drip irrigation, rainwater harvesting or mulching",
+      "points": 20,
+      "why": "Uses less water per tonne of crop",
+      "impact": "water",
+      "effect": 0.33333333333333337,
+      "claim": "Drip applies water at ~90% efficiency vs ~60% for furrow irrigation: about a third less water (FAO indicative values; drip vs furrow only)",
+      "source": "FAO, Irrigation Water Management: irrigation efficiencies",
+      "url": "http://www.fao.org/4/t7202e/t7202e08.htm",
+      "per_ha": {
+        "water_saved_l": 2778000.0
+      }
+    },
+    {
+      "id": "soil_care",
+      "label": "Composting, cover crops or minimal tillage",
+      "points": 20,
+      "why": "Keeps soil fertile with fewer chemical inputs",
+      "impact": "yield",
+      "effect": 0.04,
+      "claim": "Conservation agriculture raised maize yields by 4.0% vs conventional tillage (933 observations, 16 SSA countries)",
+      "source": "Corbeels et al. (2020), Nature Food 1:447–454",
+      "url": "https://doi.org/10.1038/s43016-020-0114-x",
+      "per_ha": {
+        "extra_harvest_t": 0.111
+      }
+    },
+    {
+      "id": "improved_seed",
+      "label": "Certified or drought-tolerant seed",
+      "points": 15,
+      "why": "Higher yield from the same land and water",
+      "impact": "yield",
+      "effect": 0.12,
+      "claim": "Drought-tolerant maize yielded ~12% more in average-rainfall years (~20% in dry years), Mozambique & Tanzania",
+      "source": "Boucher et al. (2019), Feed the Future Innovation Lab for Markets, Risk & Resilience",
+      "url": "https://basis.ucdavis.edu/sites/g/files/dgvnsk466/files/2019-09/MRR%20Evidence%20Insight%20-%20DTM%20results.pdf",
+      "per_ha": {
+        "extra_harvest_t": 0.332
+      }
+    },
+    {
+      "id": "storage",
+      "label": "Hermetic bags, silos or cold storage",
+      "points": 15,
+      "why": "Cuts post-harvest losses, so less food is wasted",
+      "impact": "loss",
+      "effect": 0.7142857142857143,
+      "claim": "Hermetic bags cut stored-maize weight loss from 4.2% to 1.2% (about 70%) in SSA field trials",
+      "source": "Dijkink, Broeze & Vollebregt (2022), Frontiers in Sustainable Food Systems 6:767089",
+      "url": "https://www.frontiersin.org/articles/10.3389/fsufs.2022.767089",
+      "per_ha": {
+        "grain_loss_avoided_t": 0.198
+      }
+    },
+    {
+      "id": "no_burning",
+      "label": "Agroforestry or no bush burning",
+      "points": 15,
+      "why": "Protects tree cover and air quality",
+      "impact": "yield",
+      "effect": 0.16,
+      "claim": "Agroforestry raised maize yields by a median 16% in tropical and subtropical regions (global meta-analysis)",
+      "source": "Baier et al. (2023), Frontiers in Sustainable Food Systems 7:1167686",
+      "url": "https://www.frontiersin.org/articles/10.3389/fsufs.2023.1167686",
+      "per_ha": {
+        "extra_harvest_t": 0.443
+      }
+    }
+  ],
+  "note": "Points are lender policy. Effects are published averages used to estimate potential impact. Summing practices can double-count overlapping effects, so portfolio totals are upper-bound estimates."
+}

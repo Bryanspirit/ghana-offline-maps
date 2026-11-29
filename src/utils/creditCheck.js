@@ -2,16 +2,17 @@
 //
 // Two clearly separated layers:
 //   1. DATA-DRIVEN: logistic regression models trained on World Bank Findex 2025
-//      (exported by server/ml/train.py to src/data/creditModel.json). They say
+//      (exported by server/ml/notebooks/01_credit_check.ipynb to src/data/creditModel.json). They say
 //      how likely adults with this profile are to be banked / borrowing.
 //   2. POLICY RULES: the sustainability score and the product ladder below are
 //      rules a lender configures. No dataset scores farm practices for credit,
 //      so these are presented as rules, never as model output.
 import CREDIT_MODEL from "../data/creditModel.json";
+import PRACTICE_IMPACT from "../data/practiceImpact.json";
 
 export const AGE_BINS = ["15-24", "25-34", "35-44", "45-54", "55-64", "65+"];
 
-/** Profile (form state) -> model feature vector, matching server/ml/features.py. */
+/** Profile (form state) -> model feature vector, matching server/ml/agripulse_ml/features.py. */
 export const toFeatures = (profile) => {
   const x = {
     female: profile.female ? 1 : 0,
@@ -73,19 +74,36 @@ export const explain = (target, x, model = CREDIT_MODEL) => {
 
 // ---- Policy layer: sustainability practices (configurable by the lender) ----
 
-export const PRACTICES = [
-  { id: "weather_info", label: "Uses weather or farming advice by phone/radio", points: 15, why: "Plans planting around climate risk" },
-  { id: "efficient_water", label: "Drip irrigation, rainwater harvesting or mulching", points: 20, why: "Uses less water per tonne of crop" },
-  { id: "soil_care", label: "Composting, cover crops or minimal tillage", points: 20, why: "Keeps soil fertile with fewer chemical inputs" },
-  { id: "improved_seed", label: "Certified or drought-tolerant seed", points: 15, why: "Higher yield from the same land and water" },
-  { id: "storage", label: "Hermetic bags, silos or cold storage", points: 15, why: "Cuts post-harvest losses, so less food is wasted" },
-  { id: "no_burning", label: "Agroforestry or no bush burning", points: 15, why: "Protects tree cover and air quality" },
-];
+// Practices, their points (lender policy) and their sourced effect sizes (evidence)
+// come from server/ml/notebooks/04_lending_planner.ipynb via practiceImpact.json.
+// Points decide green-loan eligibility; effects only estimate potential impact.
+export const PRACTICES = PRACTICE_IMPACT.practices;
+export const IMPACT_BASELINE = PRACTICE_IMPACT.baseline;
 
 export const sustainabilityScore = (practices) =>
   PRACTICES.reduce((s, p) => s + (practices[p.id] ? p.points : 0), 0);
 
-export const GREEN_THRESHOLD = 50;
+export const GREEN_THRESHOLD = PRACTICE_IMPACT.green_threshold;
+
+/**
+ * Potential resource & waste impact per season of a farmer's practices on
+ * `hectares` of land: grain loss avoided (t), irrigation water saved (L) and
+ * extra harvest from the same land (t). Per-practice effects are summed, so
+ * overlapping practices make this an upper-bound estimate.
+ */
+export const practiceImpact = (practiceIds, hectares, harvestTonnes) => {
+  const ha = Number(hectares) > 0 ? Number(hectares) : 0;
+  // Harvest the effects apply to: the officer's figure when known, else Ghana's
+  // average yield × farm size. Water savings are per hectare, so they use `ha`.
+  const harvest = Number(harvestTonnes) > 0 ? Number(harvestTonnes) : IMPACT_BASELINE.maize_yield_t_ha.value * ha;
+  const out = { grainLossAvoidedT: 0, waterSavedL: 0, extraHarvestT: 0 };
+  PRACTICES.filter((p) => practiceIds.includes(p.id)).forEach((p) => {
+    if (p.impact === "loss") out.grainLossAvoidedT += harvest * IMPACT_BASELINE.storage_loss_share.value * p.effect;
+    else if (p.impact === "water") out.waterSavedL += (p.per_ha.water_saved_l ?? 0) * ha;
+    else out.extraHarvestT += harvest * p.effect;
+  });
+  return out;
+};
 
 export const LADDER = [
   {

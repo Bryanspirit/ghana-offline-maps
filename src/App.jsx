@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react"
+import { lazy as reactLazy, Suspense } from "react"
 import { createBrowserRouter, RouterProvider, useRouteError } from "react-router-dom"
 import AppLayout from "./pages/AppLayout"
 import LandingPage from "./pages/LandingPage"
@@ -6,6 +6,28 @@ import LandingPage from "./pages/LandingPage"
 // Lazy-loaded directly from their own files (not the ./pages barrel) so each
 // becomes its own chunk — importing through the barrel would pull every page
 // (and maplibre-gl, pulled in by most of them) into one bundle regardless.
+// If a page's code chunk can't be fetched (a new version was deployed while the
+// tab was open, or the dev server restarted), reload once to pick up the current
+// files instead of showing the error page. The session flag prevents a reload loop.
+const RELOAD_FLAG = "agripulse-chunk-reload";
+const lazy = (load) =>
+  reactLazy(() =>
+    load()
+      .then((mod) => {
+        try { sessionStorage.removeItem(RELOAD_FLAG); } catch { /* storage unavailable */ }
+        return mod;
+      })
+      .catch((err) => {
+        let reloaded = false;
+        try { reloaded = sessionStorage.getItem(RELOAD_FLAG) === "1"; sessionStorage.setItem(RELOAD_FLAG, "1"); } catch { /* storage unavailable */ }
+        if (!reloaded) {
+          window.location.reload();
+          return new Promise(() => {}); // keep the spinner up while the page reloads
+        }
+        throw err;
+      })
+  );
+
 const GeneralPurposeMap = lazy(() => import("./pages/GeneralPurposeMap"));
 const BasicInteractionsMap = lazy(() => import("./pages/BasicInteractionsMap"));
 const AdvancedInteractionsMap = lazy(() => import("./pages/AdvancedInteractionsMap"));
@@ -27,6 +49,10 @@ const RouteErrorPage = () => {
         <p className="text-sm uppercase tracking-[0.3em] text-rose-300">Application error</p>
         <h1 className="mt-3 text-3xl font-bold">This route could not load</h1>
         <p className="mt-4 text-slate-200 leading-7">{message}</p>
+        <button type="button" onClick={() => window.location.reload()}
+          className="mt-6 rounded-md bg-emerald-500 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600">
+          Reload the page
+        </button>
       </div>
     </div>
   );

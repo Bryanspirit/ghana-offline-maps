@@ -1,0 +1,36 @@
+{
+  "provenance": {
+    "notebook": "server/ml/notebooks/04_lending_planner.ipynb",
+    "generated_at": "2026-11-29T01:39:04+00:00",
+    "git_commit": "aac4c6e"
+  },
+  "channel": {
+    "field": "phone_ownership_pct",
+    "tiers": [
+      {
+        "min": 85,
+        "label": "Mobile money app & USSD"
+      },
+      {
+        "min": 70,
+        "label": "USSD + mobile money agents"
+      }
+    ],
+    "default": "Agent-assisted field officers"
+  },
+  "entry_product": {
+    "rules": [
+      {
+        "field": "farmer_formal_account_pct",
+        "below": 35,
+        "label": "Digital savings + crop payments"
+      },
+      {
+        "field": "farmer_digital_info_pct",
+        "at_least": 20,
+        "label": "Input credit, then green asset pilot"
+      }
+    ],
+    "default": "Seasonal input credit"
+  }
+}

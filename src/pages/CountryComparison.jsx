@@ -108,7 +108,7 @@ const CountryComparison = () => {
     return (
       <div className="p-6 text-sm text-rose-700">
         Could not load the country dataset ({error}). Is the backend running, and has{" "}
-        <code>server/ml/country_indicators.py</code> been run?
+        <code>server/ml/notebooks/05_compare_countries.ipynb</code> been run?
       </div>
     );
   }

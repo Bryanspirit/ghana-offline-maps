@@ -1,5 +1,9 @@
 # AgriPulse Ghana
 
+**A Web-Based Approach to Supporting Lenders' Credit Decisions for Smallholder Farmers Using Machine
+Learning Algorithms: Advancing Financial Inclusion (SDG 8.10) and Sustainable Production (SDG 12)
+in Sub-Saharan Africa: A Ghana Prototype**
+
 **Live demo:** https://bryanspirit.github.io/ghana-offline-maps/ (static build, no backend; deployed by `.github/workflows/pages.yml` on every push)
 
 **District intelligence for sustainable farm finance.** AgriPulse maps food-system pressure across
@@ -41,33 +45,37 @@ pmtiles extract https://demo-bucket.protomaps.com/v4.pmtiles public/ghana.pmtile
 
 After that the app runs fully offline.
 
-## Finance-access model (server/ml)
+## Data & models: Jupyter notebooks (server/ml)
 
-AgriPulse estimates **formal financial access for every district in Ghana**, a figure no
-survey measures directly, using *multilevel regression and poststratification* (MRP):
+Every number the web app shows is computed in one of six notebooks in
+`server/ml/notebooks/`, one per tab plus one for the landing page. Each follows the ML lifecycle: problem
+definition, data collection, preparation, EDA, feature engineering, modelling,
+evaluation, interpretation, deployment and monitoring. The Node API only loads
+the notebooks' output files. It computes nothing itself.
 
-1. **Train**: models predicting formal account ownership, any account, formal borrowing and
-   digital farm-information use are trained on World Bank **Global Findex 2025** microdata
-   (all Sub-Saharan African respondents, with a regularised country effect for Ghana).
-   Logistic regression and gradient boosting are compared with 5-fold cross-validation scored on
-   Ghanaian respondents.
-2. **Poststratify**: the models are applied to every sex × age × education × urban/rural ×
-   phone-ownership × farming group in each district's **GSS 2021 census** population, then averaged.
-3. **Score**: the *green farm-finance opportunity* ranks districts by farmers who own a phone but
-   have no formal account (reachable, unbanked), weighted towards farmers already using digital
-   weather and farming information.
+| Tab | Notebook | What it produces |
+|---|---|---|
+| Landing page | `00_problem_discovery.ipynb` | The problem story: Sub-Saharan Africa evidence, country typology, why Ghana, SDG impact → `src/data/landingStory.json` |
+| Credit Check | `01_credit_check.ipynb` | Findex 2025 models (logistic regression vs gradient boosting), browser scorer `src/data/creditModel.json` |
+| Explore Map | `02_explore_map.ipynb` | GSS census layers: population, 2010→21 growth, phones, farmers, urban, education; population pressure |
+| District Insights | `03_district_insights.ipynb` | MRP district finance-access estimates, food-system pressure signal, validation |
+| Lending Planner | `04_lending_planner.ipynb` | Green farm-finance opportunity score, channel/product rules `src/data/lendingRules.json`, sourced green-practice impact `src/data/practiceImpact.json` |
+| Compare Countries | `05_compare_countries.ipynb` | Country indicators (Findex, IMF FAS, WDI) and the cross-country driver model |
+
+`server/ml/README.md` traces each UI element to its notebook, and
+`server/ml/output/lineage.json` records which notebook wrote each artifact (with a hash).
 
 ```bash
 cd server/ml
 python -m venv .venv && .venv/Scripts/pip install -r requirements.txt   # macOS/Linux: .venv/bin/...
 # Download the Findex 2025 world microdata (accept the World Bank terms) into data/raw/:
 #   https://microdata.worldbank.org/index.php/catalog/7860/get-microdata
-.venv/Scripts/python fetch_census.py   # GSS census cubes -> data/cache/ (a few minutes)
-.venv/Scripts/python train.py          # -> output/model_card.json (metrics, drivers)
-.venv/Scripts/python poststratify.py   # -> output/district_estimates.csv
-.venv/Scripts/python country_indicators.py  # -> output/country_indicators.json (Compare Countries page)
-cd .. && npm run ingest:finance        # loads the estimates into Postgres
+.venv/Scripts/python run_notebooks.py   # runs 01 -> 05 in order, saving outputs in the notebooks
+cd .. && npm run ingest:all             # loads every notebook output into Postgres
+npm run export:static                   # (API running) refresh public/static-api for the static site
 ```
+
+Or open them interactively: `.venv/Scripts/jupyter lab notebooks/` (after `pip install jupyterlab`).
 
 The raw Findex file is gitignored: the World Bank's terms forbid redistributing it. Only
 aggregated, district-level outputs are committed.

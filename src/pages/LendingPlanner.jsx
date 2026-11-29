@@ -11,6 +11,7 @@ import {
   entryProductFor,
   planNarrative,
   planToCsv,
+  summarizeImpact,
   summarizePipeline,
   summarizePlan,
 } from "../utils/lendingPlan";
@@ -333,6 +334,7 @@ const PlanStep = ({ selected, farmers, onRemoveDistrict }) => {
   const [copied, setCopied] = useState(false);
   const s = summarizePlan(selected);
   const p = summarizePipeline(farmers);
+  const impact = summarizeImpact(farmers);
   const narrative = planNarrative(selected, farmers);
 
   const download = () => {
@@ -390,6 +392,37 @@ const PlanStep = ({ selected, farmers, onRemoveDistrict }) => {
               ⚠ {p.cautions} farmer{p.cautions === 1 ? " buys" : "s buy"} food on credit. Start with smaller loans paired with savings.
             </p>
           )}
+        </section>
+      )}
+
+      {impact.farmers > 0 && (
+        <section className="rounded-xl border border-emerald-200 bg-white p-4">
+          <h3 className="text-sm font-semibold text-gray-900">Potential resource &amp; waste impact (per season)</h3>
+          <p className="mt-0.5 text-xs text-gray-500">
+            From the practices recorded for {impact.farmers} assessed farmer{impact.farmers === 1 ? "" : "s"} on {impact.hectares.toFixed(1)} ha
+            {impact.unrecorded > 0 ? ` (${impact.unrecorded} saved earlier without practices, not counted)` : ""}. Supports SDG 12.2 (resource efficiency) and 12.3 (food loss).
+          </p>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Tile label="Grain loss avoided" value={`${(impact.grainLossAvoidedT).toFixed(2)} t`} sub="Hermetic bags, silos, cold storage" />
+            <Tile label="Irrigation water saved" value={`${(impact.waterSavedL / 1e6).toFixed(1)}M L`} sub="Drip vs furrow, irrigated plots" />
+            <Tile label="Extra harvest, same land" value={`${(impact.extraHarvestT).toFixed(2)} t`} sub="Seed, soil care, advice, agroforestry" />
+          </div>
+          {impact.sources.length > 0 && (
+            <details className="mt-3 text-xs text-gray-600">
+              <summary className="cursor-pointer font-medium text-emerald-800">Sources ({impact.sources.length})</summary>
+              <ul className="mt-2 space-y-1.5">
+                {impact.sources.map((src) => (
+                  <li key={src.id}>
+                    <span className="font-medium text-gray-800">{src.label}:</span> {src.claim}.{" "}
+                    <a href={src.url} target="_blank" rel="noreferrer" className="text-emerald-700 underline">{src.source}</a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          <p className="mt-2 text-[11px] text-gray-500">
+            Estimates use Ghana&apos;s average maize yield and published average effects. They can overlap, so totals are an upper bound, not a measured result.
+          </p>
         </section>
       )}
 

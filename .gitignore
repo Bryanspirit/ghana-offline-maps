@@ -139,3 +139,8 @@ server/ml/data/cache/
 # Python virtualenv for the ML pipeline
 server/ml/.venv/
 __pycache__/
+
+# Claude Code local instructions and settings: never committed
+CLAUDE.md
+**/CLAUDE.md
+.claude/

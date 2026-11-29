@@ -1,76 +1,54 @@
 import { pathToFileURL } from 'url';
 import { pool } from './db.js';
-import { rankByPercentile, bandForPercentile } from './populationPressureModel.js';
+import { num, readMlCsv, readMlJson } from './mlOutputs.js';
 
 const MODEL_CODE = 'food_security_signal_v1';
 
-// Composite weights. Growth pressure is a real district-level measurement;
-// agricultural coverage is regional context applied to every district in
-// that region, so it's deliberately weighted lower — see the methodology
-// text in DistrictInsightPanel for the honesty caveat this comes with.
-const GROWTH_WEIGHT = 0.6;
-const AGRICULTURE_WEIGHT = 0.4;
-
 /**
- * Combines the district-level population-growth percentile with the
- * region-level agricultural-household-share percentile into one composite
- * signal. Requires ingestPopulation and ingestAgriculture to have already
- * run — reads their outputs from indicator_values/predictions rather than
- * recomputing them.
+ * Loads the food-system pressure composite from
+ * server/ml/output/food_security_signal.csv. The score is computed in
+ * server/ml/notebooks/03_district_insights.ipynb: 0.6 × the district's
+ * population-growth percentile + 0.4 × the inverted percentile of its
+ * region's agricultural-household share. The weights shown in the UI come
+ * from the model card, so they always match the ones used.
  */
 export const computeFoodSecuritySignal = async (client) => {
-  console.log('[food-security] Loading population pressure per district...');
-  const { rows: growthRows } = await client.query(
-    `SELECT d.id AS district_id, d.region, p.score AS growth_percentile, p.inputs->>'cagr_pct' AS cagr_pct
-     FROM districts d
-     JOIN predictions p ON p.district_id = d.id AND p.model_code = 'population_pressure_v1'`
-  );
+  const rows = readMlCsv('foodSecurity', 'food-security');
+  if (!rows) return { computed: 0 };
+  const card = readMlJson('modelCard').food_security_signal ?? {};
 
-  console.log('[food-security] Loading agricultural household share per region...');
-  const { rows: agRows } = await client.query(
-    `SELECT region, value FROM indicator_values WHERE indicator_code = 'agricultural_household_share' AND year = 2021`
-  );
-  if (agRows.length === 0) {
-    console.warn('[food-security] No agricultural data found — run ingest:agriculture first. Skipping.');
-    return { computed: 0 };
-  }
-  const agRanked = rankByPercentile(agRows, (r) => Number(r.value));
-  const agPercentileByRegion = Object.fromEntries(agRanked.map((r) => [r.region, r.percentile]));
+  const { rows: districts } = await client.query('SELECT id, name, region FROM districts');
+  const idByKey = new Map(districts.map((d) => [`${d.name}|${d.region}`, d.id]));
 
   let computed = 0;
-  for (const row of growthRows) {
-    const agPercentile = agPercentileByRegion[row.region];
-    if (agPercentile === undefined) continue; // region has no agriculture data yet
-
-    const growthPercentile = Number(row.growth_percentile);
-    // Lower agricultural self-sufficiency (relative to other regions) reads
-    // as *higher* pressure on the food system, so this inverts the percentile.
-    const agriculturePressure = 100 - agPercentile;
-    const compositeScore = GROWTH_WEIGHT * growthPercentile + AGRICULTURE_WEIGHT * agriculturePressure;
-
+  for (const r of rows) {
+    const id = idByKey.get(`${r.name}|${r.region}`);
+    if (!id) continue;
+    const cagr = num(r.cagr_pct);
     await client.query(
       `INSERT INTO predictions (district_id, model_code, score, band, inputs)
        VALUES ($1, $2, $3, $4, $5)
        ON CONFLICT (district_id, model_code) DO UPDATE
          SET score = EXCLUDED.score, band = EXCLUDED.band, inputs = EXCLUDED.inputs, computed_at = now()`,
       [
-        row.district_id,
+        id,
         MODEL_CODE,
-        compositeScore,
-        bandForPercentile(compositeScore),
+        num(r.food_security_score),
+        r.food_security_band,
         JSON.stringify({
-          population_growth_percentile: Number(growthPercentile.toFixed(1)),
-          population_growth_cagr_pct: row.cagr_pct ? Number(row.cagr_pct) : null,
-          regional_agricultural_household_share_percentile: Number(agPercentile.toFixed(1)),
-          weights: { population_growth: GROWTH_WEIGHT, agricultural_coverage: AGRICULTURE_WEIGHT },
-          note: 'Agricultural share is regional context (GCA is only published at region level), applied to every district in that region — not a district-measured figure.',
+          population_growth_percentile: Number(num(r.growth_percentile).toFixed(1)),
+          population_growth_cagr_pct: cagr === null ? null : Number(cagr.toFixed(3)),
+          regional_agricultural_household_share_percentile: Number(num(r.agriculture_percentile).toFixed(1)),
+          weights: card.weights,
+          note: card.note,
+          notebook: 'server/ml/notebooks/03_district_insights.ipynb',
         }),
       ]
     );
     computed += 1;
   }
 
-  console.log(`[food-security] Computed composite signal for ${computed} districts.`);
+  console.log(`[food-security] Loaded the composite signal for ${computed} districts.`);
   return { computed };
 };
 
@@ -80,7 +58,7 @@ if (isMain) {
   try {
     await computeFoodSecuritySignal(client);
   } catch (err) {
-    console.error('Food security signal computation failed:', err);
+    console.error('Food security signal load failed:', err);
     process.exitCode = 1;
   } finally {
     client.release();

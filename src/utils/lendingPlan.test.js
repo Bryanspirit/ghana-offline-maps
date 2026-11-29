@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { channelFor, entryProductFor, planNarrative, planToCsv, summarizePipeline, summarizePlan } from "./lendingPlan";
+import { channelFor, entryProductFor, planNarrative, planToCsv, summarizeImpact, summarizePipeline, summarizePlan } from "./lendingPlan";
 
 const a = {
   name: "Asunafo South", region: "Ahafo", opportunity_pct: 85.4, farmers: 22000, reachable_unbanked_farmers: 10000,
@@ -61,5 +61,46 @@ describe("farmer pipeline and narrative", () => {
 
   it("is empty with no districts", () => {
     expect(planNarrative([], [])).toBe("");
+  });
+});
+
+describe("portfolio impact", () => {
+  it("sums recorded practices and counts farmers saved without them", () => {
+    const farmers = [
+      { practices: ["storage"], hectares: 2 },
+      { practices: ["efficient_water", "improved_seed"], hectares: 1 },
+      { step: "save" }, // saved before practices were recorded
+    ];
+    const i = summarizeImpact(farmers);
+    expect(i.farmers).toBe(2);
+    expect(i.unrecorded).toBe(1);
+    expect(i.hectares).toBe(3);
+    expect(i.grainLossAvoidedT).toBeGreaterThan(0);
+    expect(i.waterSavedL).toBeGreaterThan(0);
+    expect(i.sources.map((s) => s.id).sort()).toEqual(["efficient_water", "improved_seed", "storage"]);
+  });
+});
+
+describe("summarizeImpact(farmers, avgHarvestTonnes)", () => {
+  const farmers = [{ practices: ["storage", "improved_seed"], hectares: 2 }];
+
+  it("uses Ghana's average yield × hectares when no harvest is given", () => {
+    const i = summarizeImpact(farmers);
+    expect(i.harvestBasis).toBe("yield");
+    expect(i.extraHarvestT).toBeCloseTo(2.77 * 2 * 0.12, 5);
+  });
+
+  it("scales harvest-based effects to avgHarvestTonnes but keeps water per hectare", () => {
+    const base = summarizeImpact([{ practices: ["storage", "efficient_water"], hectares: 2 }], 3);
+    const doubled = summarizeImpact([{ practices: ["storage", "efficient_water"], hectares: 2 }], 6);
+    expect(base.harvestBasis).toBe("average");
+    expect(doubled.grainLossAvoidedT).toBeCloseTo(base.grainLossAvoidedT * 2, 6);
+    expect(doubled.waterSavedL).toBe(base.waterSavedL);
+  });
+
+  it("prefers a farmer's own recorded harvest over the average", () => {
+    const i = summarizeImpact([{ practices: ["storage"], hectares: 1, harvestTonnes: 5 }], 1);
+    expect(i.harvestBasis).toBe("recorded");
+    expect(i.grainLossAvoidedT).toBeCloseTo(5 * 0.1 * (1 - 1.2 / 4.2), 6);
   });
 });

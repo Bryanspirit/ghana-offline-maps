@@ -330,6 +330,10 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
   const impact = practiceImpact(activePractices, form.hectares);
   const district = DISTRICTS.find((d) => d.name === form.district) ?? null;
   const step = LADDER[rec.stepIndex];
+  // Unticked practices, biggest points first: the quickest ways to close the score gap.
+  const gapClosers = PRACTICES.filter((p) => !form.practices[p.id])
+    .sort((a, b) => b.points - a.points)
+    .slice(0, 3);
   // What still stands between a farmer who meets the score bar and the green rung.
   const missingForGreen = [
     !(form.finance.mobileMoney || form.finance.bankAccount) && "a mobile money or bank account",
@@ -516,17 +520,13 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
               <ScoreGauge score={score} threshold={GREEN_THRESHOLD} />
               <div>
                 <h3 className="text-sm font-semibold text-gray-900">Sustainability score</h3>
-                <p className="mt-1 text-xs text-gray-600">
-                  {rec.step === "green_asset"
-                    ? "✓ Qualifies for green loan terms."
-                    : rec.greenTerms
-                    ? `Farm practices meet the green bar. Green terms unlock after: ${missingForGreen.join(", ")}.`
-                    : `${GREEN_THRESHOLD - score} more points unlock green terms. Biggest gains: ${PRACTICES.filter((p) => !form.practices[p.id])
-                        .sort((a, b) => b.points - a.points)
-                        .slice(0, 2)
-                        .map((p) => p.label.split(",")[0].toLowerCase())
-                        .join(" or ")}.`}
-                </p>
+                {rec.greenTerms && (
+                  <p className="mt-1 text-xs text-gray-600">
+                    {rec.step === "green_asset"
+                      ? "✓ Qualifies for green loan terms."
+                      : `Farm practices meet the green bar. Green terms unlock after: ${missingForGreen.join(", ")}.`}
+                  </p>
+                )}
                 {!rec.greenTerms && tab !== "farm" && (
                   <button type="button" onClick={() => setTab("farm")} className="mt-1 text-xs font-medium text-emerald-700 hover:underline">
                     Record farm practices →
@@ -534,6 +534,19 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
                 )}
               </div>
             </div>
+            {!rec.greenTerms && (
+              <div className="mt-2">
+                <p className="text-xs text-gray-600">{GREEN_THRESHOLD - score} more points unlock green terms:</p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {gapClosers.map((p) => (
+                    <button key={p.id} type="button" onClick={() => setPractice(p.id, true)}
+                      className="rounded-full border border-emerald-300 bg-white px-2.5 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1">
+                      Add {p.label.split(",")[0].toLowerCase()}, +{p.points}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             {activePractices.length > 0 && (
               <dl className="mt-3 grid grid-cols-3 gap-2 rounded-lg bg-emerald-50 p-3 text-sm">
                 <div><dt className="text-[11px] text-emerald-900/70">Grain loss avoided</dt>

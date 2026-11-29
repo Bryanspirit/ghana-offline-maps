@@ -385,7 +385,9 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
       stepTitle: step.title,
       product: step.product,
       score,
-      greenTerms: rec.greenTerms,
+      // Saved records count as "qualifies for green terms" only when the farmer actually
+      // reaches the green asset loan, not merely when practices score 50+ (matches the card).
+      greenTerms: rec.step === "green_asset",
       pFormal: likelihoods[0].value,
       foodOnCredit: form.finance.foodOnCredit,
       practices: activePractices,

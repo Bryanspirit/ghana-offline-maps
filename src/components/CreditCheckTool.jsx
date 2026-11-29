@@ -446,7 +446,10 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave, stickyS
                 </span>
               </div>
               <div className="relative mt-2 h-2 rounded bg-gray-100">
-                <div className="absolute inset-y-0 left-0 rounded bg-emerald-600" style={{ width: `${score}%` }} />
+                <div
+                  className="absolute inset-y-0 left-0 rounded bg-emerald-600 transition-[width] duration-300 ease-out motion-reduce:transition-none"
+                  style={{ width: `${score}%` }}
+                />
                 <div className="absolute -top-1 h-4 w-0.5 bg-gray-800" style={{ left: `${GREEN_THRESHOLD}%` }} />
               </div>
               {rec.greenTerms ? (

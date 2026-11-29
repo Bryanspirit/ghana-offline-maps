@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import DistrictsData from "../geoData/District_272.json";
 import { apiUrl } from "../utils/api";
 import {
@@ -164,6 +164,32 @@ const PracticeTile = ({ practice: p, checked, onChange }) => {
   );
 };
 
+/** Eases a displayed integer towards `target` over ~300ms; jumps straight there under reduced motion. */
+const useAnimatedNumber = (target) => {
+  const [value, setValue] = useState(target);
+  const current = useRef(target);
+  useEffect(() => {
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      current.current = target;
+      setValue(target);
+      return undefined;
+    }
+    const from = current.current;
+    const start = performance.now();
+    let raf;
+    const tick = (now) => {
+      const t = Math.min((now - start) / 300, 1);
+      current.current = from + (target - from) * (1 - (1 - t) ** 3);
+      setValue(Math.round(current.current));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return value;
+};
+
 /** Semicircle gauge for the 0–100 sustainability score, with the green-terms threshold marked. */
 const ScoreGauge = ({ score, threshold }) => {
   const r = 52, cx = 64, cy = 64;
@@ -171,17 +197,19 @@ const ScoreGauge = ({ score, threshold }) => {
     const a = Math.PI * (1 - v / 100);
     return [cx + r * Math.cos(a), cy - r * Math.sin(a)];
   };
-  const [ex, ey] = point(Math.max(score, 0.01));
   const [tx1, ty1] = point(threshold);
   const ok = score >= threshold;
+  const shown = useAnimatedNumber(score);
+  const arc = `M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`;
   return (
     <svg viewBox="0 0 128 76" className="w-28" role="img" aria-label={`Sustainability score ${score} of 100; ${threshold} unlocks green terms`}>
-      <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke="#e5e7eb" strokeWidth="12" strokeLinecap="round" />
-      {score > 0 && (
-        <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${ex} ${ey}`} fill="none" stroke={ok ? "#059669" : "#f59e0b"} strokeWidth="12" strokeLinecap="round" />
-      )}
+      <path d={arc} fill="none" stroke="#e5e7eb" strokeWidth="12" strokeLinecap="round" />
+      {/* One full-length arc revealed by dash offset, so the fill can transition. */}
+      <path d={arc} pathLength="100" fill="none" stroke={ok ? "#059669" : "#f59e0b"} strokeWidth="12" strokeLinecap="round"
+        strokeDasharray="100" strokeDashoffset={100 - score} opacity={score > 0 ? 1 : 0}
+        className="transition-[stroke-dashoffset,stroke] duration-300 ease-out motion-reduce:transition-none" />
       <line x1={tx1} y1={ty1} x2={cx + (tx1 - cx) * 0.72} y2={cy + (ty1 - cy) * 0.72} stroke="#111827" strokeWidth="2" />
-      <text x={cx} y={cy - 6} textAnchor="middle" fontSize="22" fontWeight="700" fill="#111827">{score}</text>
+      <text x={cx} y={cy - 6} textAnchor="middle" fontSize="22" fontWeight="700" fill="#111827">{shown}</text>
       <text x={cx} y={cy + 9} textAnchor="middle" fontSize="8" fill="#6b7280">of 100 · {threshold} unlocks green</text>
     </svg>
   );

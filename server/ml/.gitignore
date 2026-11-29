@@ -1,0 +1,2 @@
+# Trained model pickles: regenerable with train.py, and tied to the local scikit-learn version
+output/models/

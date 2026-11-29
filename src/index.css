@@ -2,6 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The app shell fills the window and each page scrolls its own content, so the
+   document itself never scrolls (a stray page scrollbar made 100vw-wide
+   layouts overflow sideways). Printing a plan needs normal flow back. */
+html, body, #root {
+    height: 100%;
+    overflow: hidden;
+}
+@media print {
+    html, body, #root {
+        height: auto;
+        overflow: visible;
+    }
+}
+
 .map-container {
     @apply flex-1
 }

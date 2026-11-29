@@ -1,0 +1,273 @@
+name,region,gss_area_2021,gss_area_2010,population_2010,population_2021,cagr_pct,growth_percentile,growth_band
+Abura Asebu Kwamankese,Central,Abura Asebu Kwamankese,       Abura Asebu Kwamankese,114735,124465,0.7427395499879363,29.15129151291513,moderate
+Ada East,Greater Accra,Ada East,       Ada East,70275,76411,0.763907984727874,30.25830258302583,moderate
+Ada West,Greater Accra,Ada West,       Ada West,57631,76087,2.5577709853530584,56.82656826568265,elevated
+Agortime-Ziope,Volta,Agortime-Ziope,       Agortime-Ziope,26915,39553,3.5615735103752266,72.69372693726937,elevated
+Adansi Asokwa,Ashanti,Adansi Asokwa,       Adansi Asokwa,66270,71844,0.7368816691073476,28.782287822878228,moderate
+Adansi South,Ashanti,Adansi South,       Adansi South,39731,85200,7.181319643009987,93.35793357933579,high
+Adentan Municipal,Greater Accra,Adentan Municipal,       Adentan Municipal,75058,265971,12.188630168705794,99.2619926199262,high
+Afadzato South,Volta,Afadzato South,       Afadzato South,90719,73146,-1.9383260637585886,9.59409594095941,low
+Afigya Kwabre North,Ashanti,Afigya Kwabre North,       Afigya Kwabre North,40396,73330,5.569946617993682,87.4538745387454,high
+Agona East,Central,Agona East,       Agona East,84035,98637,1.467140806704026,42.066420664206646,moderate
+Agona West Municipal,Central,Agona West Municipal,       Agona West Municipal,112159,136569,1.8062319664740922,46.494464944649444,moderate
+Adaklu,Volta,Adaklu,       Adaklu,33681,38649,1.2586462111080499,36.90036900369004,moderate
+Ahafo Ano North Municipal,Ashanti,Ahafo Ano North Municipal,       Ahafo Ano North Municipal,91676,92742,0.1051536331705849,19.92619926199262,low
+Ahafo Ano South West,Ashanti,Ahafo Ano South West,       Ahafo Ano South West,61168,65770,0.6616303519582312,27.30627306273063,moderate
+Ahanta West Municipal,Western,Ahanta West Municipal,       Ahanta West Municipal,104299,153140,3.553411003189555,72.32472324723247,elevated
+Ajumako Enyan Essiam,Central,Ajumako Enyan Essiam,       Ajumako Enyan Essiam,135258,120586,-1.0383971718305296,12.915129151291513,low
+Akatsi North,Volta,Akatsi North,       Akatsi North,29002,32755,1.1124221722896621,34.686346863468636,moderate
+Akatsi South Municipal,Volta,Akatsi South Municipal,       Akatsi South Municipal,95340,92133,-0.31057366911770856,16.236162361623617,low
+Ablekuma Central Municipal,Greater Accra,Ablekuma Central Municipal,       Ablekuma Central Municipal,217932,169145,-2.2775429037635186,7.7490774907749085,low
+Ablekuma North Municipal,Greater Accra,Ablekuma North Municipal,       Ablekuma North Municipal,177404,159208,-0.9789773659270695,13.284132841328415,low
+Ablekuma West Municipal,Greater Accra,Ablekuma West Municipal,       Ablekuma West Municipal,57581,153490,9.322403479901231,97.04797047970479,high
+AMA-Ashiedu Keteke,Greater Accra,AMA-Ashiedu Keteke,       AMA-Ashiedu Keteke,112152,88633,-2.1168270683128876,8.856088560885608,low
+Ayawaso Central Municipal,Greater Accra,Ayawaso Central Municipal,       Ayawaso Central Municipal,134475,94831,-3.1254074613180083,5.535055350553505,low
+Ayawaso East Municipal,Greater Accra,Ayawaso East Municipal,       Ayawaso East Municipal,75722,53004,-3.1907265376093674,5.166051660516605,low
+Ayawaso West Municipal,Greater Accra,Ayawaso West Municipal,       Ayawaso West Municipal,65103,75303,1.3319685602939613,39.48339483394834,moderate
+Okaikoi North Municipal,Greater Accra,Okaikoi North Municipal,       Okaikoi North Municipal,218368,160446,-2.7631458725034808,6.642066420664207,low
+AMA-Okaikoi South,Greater Accra,AMA-Okaikoi South,       AMA-Okaikoi South,117465,85333,-2.8634680793089284,6.273062730627306,low
+Korle Klottey Municipal,Greater Accra,Korle Klottey Municipal,       Korle Klottey Municipal,114983,68633,-4.582680204503886,1.8450184501845017,low
+Amansie Central,Ashanti,Amansie Central,       Amansie Central,88875,93052,0.41839637616620795,23.985239852398525,low
+Amansie South,Ashanti,Amansie South,       Amansie South,58830,113155,6.126780853017255,89.2988929889299,high
+Aowin Municipal,Western North,Aowin Municipal,       Aowin Municipal,115620,133257,1.299006941746672,38.37638376383764,moderate
+Asante Akim North Municipal,Ashanti,Asante Akim North Municipal,       Asante Akim North Municipal,67516,85202,2.137620289831732,51.291512915129154,elevated
+Asante Akim South Municipal,Ashanti,Asante Akim South Municipal,       Asante Akim South Municipal,114752,123633,0.6799761537375826,28.413284132841326,moderate
+Ashaiman Municipal,Greater Accra,Ashaiman Municipal,       Ashaiman Municipal,184538,208060,1.0966155493044027,33.94833948339483,moderate
+Asikuma Odoben Brakwa,Central,Asikuma Odoben Brakwa,       Asikuma Odoben Brakwa,110262,126993,1.2925790058023745,38.00738007380074,moderate
+Asokore Mampong Municipal,Ashanti,Asokore Mampong Municipal,       Asokore Mampong Municipal,282846,191402,-3.4879604139600895,3.6900369003690034,low
+Assin North,Central,Assin North,       Assin North,74760,80539,0.6791920874187118,28.044280442804425,moderate
+Assin South,Central,Assin South,       Assin South,102396,105995,0.3145324717325648,22.14022140221402,low
+Asunafo North Municipal,Ahafo,Asunafo North Municipal,       Asunafo North Municipal,121134,151258,2.03951611890818,50.184501845018445,elevated
+Asunafo South,Ahafo,Asunafo South,       Asunafo South,92855,91693,-0.11441718605846862,17.343173431734318,low
+Asutifi North,Ahafo,Asutifi North,       Asutifi North,50518,73556,3.4746137976676694,71.21771217712177,elevated
+Asutifi South,Ahafo,Asutifi South,       Asutifi South,51884,67334,2.3978874111652004,54.981549815498155,elevated
+Atebubu Amantin Municipal,Bono East,Atebubu Amantin Municipal,       Atebubu Amantin Municipal,100431,144947,3.3916784854780335,69.00369003690037,elevated
+Atwima Kwanwoma,Ashanti,Atwima Kwanwoma,       Atwima Kwanwoma,88619,234846,9.264189226236441,96.6789667896679,high
+Atwima Mponua,Ashanti,Atwima Mponua,       Atwima Mponua,116277,155254,2.6629037066308037,58.671586715867164,elevated
+Atwima Nwabiagya South Municipal,Ashanti,Atwima Nwabiagya South Municipal,       Atwima Nwabiagya Municipal,84164,161893,6.127376278505969,89.66789667896678,high
+Awutu Senya,Central,Awutu Senya,       Awutu Senya,83983,161460,6.122308236030927,88.92988929889299,high
+Awutu Senya East Municipal,Central,Awutu Senya East Municipal,       Awutu Senya East Municipal,102614,236527,7.887312114242984,94.0959409594096,high
+Banda,Bono,Banda,       Banda,19809,28179,3.255886688872711,67.15867158671587,elevated
+Bawku Municipal,Upper East,Bawku Municipal,       Bawku Municipal,89872,119458,2.620831734601259,57.93357933579336,elevated
+Bawku West,Upper East,Bawku West,       Bawku West,90811,144189,4.292714227710559,79.70479704797047,high
+Bekwai Municipal,Ashanti,Bekwai Municipal,       Bekwai Municipal,115577,137967,1.6228229473671085,43.17343173431734,moderate
+Berekum West,Bono,Berekum West,       Berekum West,35960,49464,2.940942673165914,63.837638376383765,elevated
+Bia East,Western North,Bia East,       Bia East,26692,53073,6.447553327588285,91.5129151291513,high
+Bia West,Western North,Bia West,       Bia West,85677,115881,2.7832968580162376,61.62361623616236,elevated
+Biakoye,Oti,Biakoye,       Biakoye,63433,71827,1.1361899705063738,36.162361623616235,moderate
+Binduri,Upper East,Binduri,       Binduri,59194,76679,2.380693822537916,54.61254612546126,elevated
+Bodi,Western North,Bodi,       Bodi,51987,65748,2.1578201324335966,51.66051660516605,elevated
+Bole,Savannah,Bole,       Bole,59078,115800,6.3092762151409465,90.7749077490775,high
+Bolgatanga Municipal,Upper East,Bolgatanga Municipal,       Bolgatanga Municipal,99091,142509,3.358497919924708,68.63468634686348,elevated
+Bongo,Upper East,Bongo,       Bongo,82611,116431,3.1687692917016452,65.68265682656826,elevated
+Bosome Freho,Ashanti,Bosome Freho,       Bosome Freho,59530,62259,0.40831056216636963,23.616236162361623,low
+Bosomtwi,Ashanti,Bosomtwi,       Bosomtwi,91953,165180,5.469407280710548,86.71586715867159,high
+Builsa North Municipal,Upper East,Builsa North Municipal,       Builsa North Municipal,54761,56571,0.2960576116134206,21.771217712177123,low
+Builsa South,Upper East,Builsa South,       Builsa South,35656,36575,0.23160881126049748,21.033210332103323,low
+Yunyoo Nasuan,North East,Yunyoo Nasuan,       Yunyoo Nasuan,51159,56879,0.9681820713427935,33.210332103321036,moderate
+CCMA-Cape Coast North,Central,CCMA-Cape Coast North,       CCMA-Cape Coast North,82612,119639,3.423891825298897,70.11070110701108,elevated
+Central Gonja,Savannah,Central Gonja,       Central Gonja,83869,142762,4.954488018191849,84.50184501845018,high
+Central Tongu,Volta,Central Tongu,       Central Tongu,57124,83284,3.4869825549228795,71.58671586715867,elevated
+Chereponi,North East,Chereponi,       Chereponi,51131,87176,4.969900728283538,84.87084870848709,high
+Daffiama Bussie Issa,Upper West,Daffiama Bussie Issa,       Daffiama Bussie Issa,31753,38754,1.8278384040684603,47.601476014760145,moderate
+Dormaa East,Bono,Dormaa East,       Dormaa East,49491,67899,2.9165443447418227,63.09963099630996,elevated
+Dormaa Central Municipal,Bono,Dormaa Central Municipal,       Dormaa Central Municipal,108742,112702,0.32570256255550767,22.509225092250922,low
+Dormaa West,Bono,Dormaa West,       Dormaa West,45940,47913,0.38301042724822043,23.247232472324722,low
+East Mamprusi Municipal,North East,East Mamprusi Municipal,       East Mamprusi Municipal,115810,188006,4.50320364322403,80.81180811808119,high
+Effutu Municipal,Central,Effutu Municipal,       Effutu Municipal,66919,108816,4.518903955194942,81.18081180811808,high
+Juaben Municipal,Ashanti,Juaben Municipal,       Juaben Municipal,47420,63929,2.7529300107051125,60.88560885608856,elevated
+Ejura Sekyedumase Municipal,Ashanti,Ejura Sekyedumase Municipal,       Ejura Sekyedumase Municipal,81402,137672,4.892977448766511,84.13284132841329,high
+Ekumfi,Central,Ekumfi,       Ekumfi,51158,56741,0.9460669186370119,32.10332103321033,moderate
+Ellembelle,Western,Ellembelle,       Ellembelle,85235,120893,3.2282278551780674,66.78966789667896,elevated
+Ga Central Municipal,Greater Accra,Ga Central Municipal,       Ga Central Municipal,113611,332232,10.246688297506301,97.7859778597786,high
+Ga East Municipal,Greater Accra,Ga East Municipal,       Ga East Municipal,143108,283379,6.407703002588838,91.14391143911439,high
+Ga South Municipal,Greater Accra,Ga South Municipal,       Ga South Municipal,226689,350121,4.030939214712159,77.12177121771218,high
+Ga West Municipal,Greater Accra,Ga West Municipal,       Ga West Municipal,98016,314299,11.17424377990468,98.8929889298893,high
+Garu,Upper East,Garu,       Garu,55761,71774,2.3215153618687534,53.874538745387454,elevated
+Gomoa East,Central,Gomoa East,       Gomoa East,66808,308697,14.928471484196715,100.0,high
+Gomoa West,Central,Gomoa West,       Gomoa West,133292,129512,-0.26119165801583577,16.605166051660518,low
+Gushegu Municipal,Northern,Gushegu Municipal,       Gushegu Municipal,107088,153965,3.3557527710647017,68.26568265682657,elevated
+Ho Municipal,Volta,Ho Municipal,       Ho Municipal,169572,180142,0.5512210577739651,25.461254612546124,moderate
+Ho West,Volta,Ho West,       Ho West,92172,83172,-0.9297026008344589,13.653136531365314,low
+Hohoe Municipal,Volta,Hohoe Municipal,       Hohoe Municipal,130413,114472,-1.1782408795982247,11.808118081180812,low
+Jaman North,Bono,Jaman North,       Jaman North,80654,116529,3.401778793779009,69.74169741697416,elevated
+Jaman South,Bono,Jaman South,       Jaman South Municipal,90141,109768,1.8069859144258293,46.86346863468634,moderate
+Jasikan Municipal,Oti,Jasikan Municipal,       Jasikan Municipal,55763,59695,0.6213560736397339,26.56826568265683,moderate
+Jirapa Municipal,Upper West,Jirapa Municipal,       Jirapa Municipal,86010,91279,0.5419832769784749,25.092250922509223,moderate
+Jomoro Municipal,Western,Jomoro Municipal,       Jomoro Municipal,145223,126576,-1.2415697072372889,11.439114391143912,low
+Juaboso,Western North,Juaboso,       Juaboso,57107,88814,4.0963840847193955,78.59778597785979,high
+Kadjebi,Oti,Kadjebi,       Kadjebi,55859,73959,2.5844713865961877,57.564575645756456,elevated
+Karaga,Northern,Karaga,       Karaga,74275,114225,3.9902426238530353,76.38376383763837,high
+Kasena Nankana Municipal,Upper East,Kasena Nankana Municipal,       Kasena Nankana Municipal,107058,99895,-0.6275779905355772,15.129151291512915,low
+Kasena Nankana West,Upper East,Kasena Nankana West,       Kasena Nankana West,68722,90735,2.5583022762641017,57.19557195571956,elevated
+Anloga,Volta,Anloga,       Anloga,78107,94895,1.7856771578555808,45.75645756457565,moderate
+Ketu North Municipal,Volta,Ketu North Municipal,       Ketu North Municipal,94879,114993,1.7632638816716062,45.38745387453875,moderate
+Ketu South Municipal,Volta,Ketu South Municipal,       Ketu South Municipal,150576,253122,4.835106265785405,83.76383763837639,high
+Kintampo North Municipal,Bono East,Kintampo North Municipal,       Kintampo North Municipal,90325,140250,4.081193492121105,77.85977859778598,high
+Kintampo South,Bono East,Kintampo South,       Kintampo South,78496,88384,1.0844129537886493,33.579335793357934,moderate
+Asokwa Municipal,Ashanti,Asokwa Municipal,       Asokwa Municipal,136893,125642,-0.7766321947454968,14.391143911439114,low
+KMA-Bantama,Ashanti,KMA-Bantama,       KMA-Bantama,254001,122540,-6.411596059300118,0.7380073800738007,low
+Kwadaso Municipal,Ashanti,Kwadaso Municipal,       Kwadaso Municipal,245656,154526,-4.1267050522890365,2.214022140221402,low
+KMA-Manhyia North,Ashanti,KMA-Manhyia North,       KMA-Manhyia North,134069,91893,-3.3756172227090153,4.428044280442804,low
+KMA-Nhyiaeso,Ashanti,KMA-Nhyiaeso,       KMA-Nhyiaeso,130687,114944,-1.1601279930153918,12.546125461254611,low
+Oforikrom Municipal,Ashanti,Oforikrom Municipal,       Oforikrom Municipal,294351,213126,-2.892694937039497,5.904059040590406,low
+Suame Municipal,Ashanti,Suame Municipal,       Suame Municipal,91577,136290,3.6807098071766076,73.80073800738008,elevated
+KMA-Subin,Ashanti,KMA-Subin,       KMA-Subin,168255,76466,-6.918435947355494,0.0,low
+Old Tafo Municipal,Ashanti,Old Tafo Municipal,       Old Tafo Municipal,148838,114368,-2.36643338978193,7.011070110701106,low
+Komenda Edina Eguafo Abirem Municipal,Central,Komenda Edina Eguafo Abirem Municipal,       Komenda Edina Eguafo Abirem Municipal,141694,166017,1.4506059977847485,41.69741697416974,moderate
+Kpandai,Northern,Kpandai,       Kpandai,105134,126213,1.6751044946249127,43.91143911439114,moderate
+Kpando Municipal,Volta,Kpando Municipal,       Kpando Municipal,51824,58552,1.1158329982722037,35.42435424354243,moderate
+Kpone Katamanso Municipal,Greater Accra,Kpone Katamanso Municipal,       Kpone Katamanso Municipal,107176,412828,13.042791321725788,99.63099630996311,high
+Krachi East Municipal,Oti,Krachi East Municipal,       Krachi East Municipal,110086,110435,0.02877899555706609,18.45018450184502,low
+Krachi Nchumuru,Oti,Krachi Nchumuru,       Krachi Nchumuru,68483,79934,1.4155227444087704,40.59040590405904,moderate
+Krachi West Municipal,Oti,Krachi West Municipal,       Krachi West Municipal,46691,61128,2.4795007570862504,56.08856088560885,elevated
+Kumbungu,Northern,Kumbungu,       Kumbungu,38423,110586,10.087287437216652,97.41697416974169,high
+Kwabre East,Ashanti,Kwabre East,       Kwabre East,112224,296814,9.244574165661756,96.30996309963099,high
+La Dade-Kotopon Municipal,Greater Accra,La Dade-Kotopon Municipal,       La Dade-Kotopon Municipal,177222,140264,-2.1037096439817216,9.22509225092251,low
+La Nkwantanang Madina Municipal,Greater Accra,La Nkwantanang Madina Municipal,       La Nkwantanang Madina Municipal,107006,220757,6.804975981184036,92.25092250922509,high
+Lambussie Karni,Upper West,Lambussie Karni,       Lambussie Karni,49117,51118,0.3636731337929966,22.878228782287824,low
+Lawra Municipal,Upper West,Lawra Municipal,       Lawra Municipal,53751,58433,0.7621490211214166,29.88929889298893,moderate
+Ledzokuku Municipal,Greater Accra,Ledzokuku Municipal,       Ledzokuku Municipal,122806,217304,5.325043850857281,86.34686346863468,high
+Mampong Municipal,Ashanti,Mampong Municipal,       Mampong Municipal,85445,116632,2.8690295102973273,62.36162361623616,elevated
+Mamprugu Moagduri,North East,Mamprugu Moagduri,       Mamprugu Moagduri,44972,68746,3.933372804444213,75.64575645756457,high
+Mfantsiman Municipal,Central,Mfantsiman Municipal,       Mfantsiman Municipal,140657,168905,1.6776639218067935,44.28044280442804,moderate
+Mion,Northern,Mion,       Mion,78372,94930,1.7577521237102989,45.018450184501845,moderate
+Mpohor,Western,Mpohor,       Mpohor,42126,52028,1.9377805102726908,48.708487084870846,moderate
+Nabdam,Upper East,Nabdam,       Nabdam,33078,53039,4.385809199678126,80.07380073800738,high
+Nadowli Kaleo,Upper West,Nadowli Kaleo,       Nadowli Kaleo,59844,77057,2.324832848441871,54.24354243542435,elevated
+Nandom,Upper West,Nandom,       Nandom Municipal,44744,51328,1.2558113160831441,36.53136531365313,moderate
+Nanumba North Municipal,Northern,Nanumba North Municipal,       Nanumba North Municipal,137850,188680,2.894614687716124,62.73062730627307,elevated
+Nanumba South,Northern,Nanumba South,       Nanumba South,90918,106374,1.4375362649115653,41.32841328413284,moderate
+Ningo-Prampram,Greater Accra,Ningo-Prampram,       Ningo-Prampram,68839,204673,10.41308530736007,98.1549815498155,high
+Nkoranza South Municipal,Bono East,Nkoranza South Municipal,       Nkoranza South Municipal,98136,114642,1.4233062480504932,40.959409594095945,moderate
+Nkoranza North,Bono East,Nkoranza North,       Nkoranza North,64269,56468,-1.16950112539691,12.177121771217712,low
+Nkwanta North (Kpassa),Oti,Nkwanta North (Kpassa),       Nkwanta North,61976,126096,6.670279583788119,91.88191881918819,high
+Nkwanta South Municipal,Oti,Nkwanta South Municipal,       Nkwanta South Municipal,101573,135936,2.68455129647005,59.040590405904055,elevated
+North Dayi,Volta,North Dayi,       North Dayi,38950,39268,0.07394701381979729,19.18819188191882,low
+North Gonja,Savannah,North Gonja,       North Gonja,40825,61443,3.786428044033663,74.16974169741697,elevated
+North Tongu,Volta,North Tongu,       North Tongu,84528,111410,2.5420849913208032,56.457564575645755,elevated
+Nzema East Municipal,Western,Nzema East Municipal,       Nzema East Municipal,56883,94621,4.734886722980436,83.39483394833948,high
+Obuasi Municipal,Ashanti,Obuasi Municipal,       Obuasi Municipal,90369,104297,1.311630204519676,38.74538745387454,moderate
+Offinso North,Ashanti,Offinso North,       Offinso North,55178,83440,3.831237698512102,74.90774907749078,elevated
+Prestea/Huni Valley Municipal,Western,Prestea/Huni Valley Municipal,       Prestea/Huni Valley Municipal,155465,229301,3.5960099967136783,73.43173431734317,elevated
+Pru West,Bono East,Pru West,       Pru West,54325,69820,2.3074553271392295,53.13653136531366,elevated
+Pusiga,Upper East,Pusiga,       Pusiga,52202,80533,4.020030298714383,76.75276752767527,high
+Saboba,Northern,Saboba,       Saboba,62964,95683,3.87763251548483,75.27675276752768,high
+Sagnarigu Municipal,Northern,Sagnarigu Municipal,       Sagnarigu Municipal,144037,341711,8.170221113210685,94.8339483394834,high
+Savelugu Municipal,Northern,Savelugu Municipal,       Savelugu Municipal,89480,122888,2.9261605933185164,63.46863468634686,elevated
+Sawla Tuna Kalba,Savannah,Sawla Tuna Kalba,       Sawla Tuna Kalba,97001,112664,1.3701070163541607,40.22140221402214,moderate
+Sefwi Akontombra,Western North,Sefwi Akontombra,       Sefwi Akontombra,81024,66689,-1.754475611388806,10.33210332103321,low
+Bibiani Anhwiaso Bekwai Municipal,Western North,Bibiani Anhwiaso Bekwai Municipal,       Bibiani Anhwiaso Bekwai Municipal,120365,167971,3.076020764857801,64.94464944649447,elevated
+Sefwi Wiawso Municipal,Western North,Sefwi Wiawso Municipal,       Sefwi Wiawso Municipal,136147,151220,0.9591207791755041,32.84132841328413,moderate
+Sekyere Kumawu,Ashanti,Sekyere Kumawu,       Sekyere Kumawu,63872,64396,0.07430430735646532,19.557195571955717,low
+Sekyere Afram Plains,Ashanti,Sekyere Afram Plains,       Sekyere Afram Plains,27712,33226,1.6633842553190892,43.542435424354245,moderate
+Sekyere Central,Ashanti,Sekyere Central,       Sekyere Central,69272,73228,0.5061592007769011,24.723247232472325,low
+Sekyere East,Ashanti,Sekyere East,       Sekyere East,60288,74789,1.9787568747207995,49.07749077490775,moderate
+Sekyere South,Ashanti,Sekyere South,       Sekyere South,91730,120076,2.478166635398704,55.71955719557196,elevated
+Sene East,Bono East,Sene East,       Sene East,58784,72081,1.8711152686068822,47.97047970479705,moderate
+Sene West,Bono East,Sene West,       Sene West,55649,70104,2.1214229630677206,50.92250922509225,elevated
+Shai-Osudoku,Greater Accra,Shai-Osudoku,       Shai-Osudoku,50060,105610,7.022235397846055,92.98892988929889,high
+Shama,Western,Shama,       Shama,80066,117224,3.5265337051390455,71.95571955719558,elevated
+Sissala East Municipal,Upper West,Sissala East Municipal,       Sissala East Municipal,52712,80619,3.938217544598266,76.01476014760148,high
+Sissala West,Upper West,Sissala West,       Sissala West,47385,63828,2.745057856518418,60.51660516605166,elevated
+South Dayi,Volta,South Dayi,       South Dayi,45281,57518,2.198457853031699,52.398523985239855,elevated
+South Tongu,Volta,South Tongu,       South Tongu,84283,113114,2.71078159527236,59.77859778597786,elevated
+STMA-Essikado-Ketan,Western,STMA-Essikado-Ketan,       STMA-Essikado-Ketan,154847,140545,-0.8771288585342818,14.022140221402212,low
+Effia Kwesimintsim Municipal,Western,Effia Kwesimintsim Municipal,       Effia Kwesimintsim Municipal,225866,173975,-2.345068346482282,7.380073800738007,low
+STMA-Sekondi,Western,STMA-Sekondi,       STMA-Sekondi,67805,54772,-1.9218097578511673,9.96309963099631,low
+STMA-Takoradi,Western,STMA-Takoradi,       STMA-Takoradi,94019,50065,-5.56785121661445,1.107011070110701,low
+Suaman,Western North,Suaman,       Suaman,19985,38268,6.083619325302569,88.56088560885608,high
+Sunyani Municipal,Bono,Sunyani Municipal,       Sunyani Municipal,118669,193595,4.549834662847152,81.54981549815497,high
+Sunyani West Municipal,Bono,Sunyani West Municipal,       Sunyani West Municipal,82946,136022,4.599237579426618,82.28782287822878,high
+Tain,Bono,Tain,       Tain,85953,115568,2.727987001407728,60.147601476014756,elevated
+Talensi,Upper East,Talensi,       Talensi,78988,87021,0.8843742909621088,31.73431734317343,moderate
+TMA-Tamale Central,Northern,TMA-Tamale Central,       TMA-Tamale Central,137540,127978,-0.6529174408254179,14.760147601476014,low
+TMA-Tamale South,Northern,TMA-Tamale South,       TMA-Tamale South,78432,246766,10.982325598339248,98.5239852398524,high
+Tano North Municipal,Ahafo,Tano North Municipal,       Tano North Municipal,77651,93838,1.7362225190666436,44.64944649446495,moderate
+Tano South Municipal,Ahafo,Tano South Municipal,       Tano South Municipal,75235,86989,1.328429208101145,39.11439114391143,moderate
+Tarkwa-Nsuaem Municipal,Western,Tarkwa-Nsuaem Municipal,       Tarkwa-Nsuaem Municipal,88743,219109,8.563588914383114,95.20295202952029,high
+Tatale Sanguli,Northern,Tatale Sanguli,       Tatale Sanguli,58157,74805,2.314919412652583,53.50553505535055,elevated
+Techiman North,Bono East,Techiman North,       Techiman North,57031,102529,5.477006091255432,87.08487084870849,high
+TMA-Tema East,Greater Accra,TMA-Tema East,       TMA-Tema East,102463,111733,0.7904745999225637,30.627306273062732,moderate
+Tema West Municipal,Greater Accra,Tema West Municipal,       Tema West Municipal,120044,196224,4.568543898744393,81.91881918819189,high
+Tolon,Northern,Tolon,       Tolon,71321,118090,4.690843725133265,82.65682656826569,high
+Twifo Ati Morkwa,Central,Twifo Ati Morkwa,       Twifo Ati Morkwa,60663,100851,4.729434090871498,83.02583025830258,high
+Twifo Heman Lower Denkyira,Central,Twifo Heman Lower Denkyira,       Twifo Heman Lower Denkyira,54160,66075,1.8241454962953707,47.23247232472325,moderate
+Upper Denkyira East Municipal,Central,Upper Denkyira East Municipal,       Upper Denkyira East Municipal,70862,110141,4.090795633948874,78.22878228782287,high
+Upper Denkyira West,Central,Upper Denkyira West,       Upper Denkyira West,58793,91025,4.0537492585900115,77.49077490774908,high
+Wa East,Upper West,Wa East,       Wa East,67657,91457,2.7780522636938754,61.254612546125465,elevated
+Wa Municipal,Upper West,Wa Municipal,       Wa Municipal,103458,200672,6.207847988174309,90.40590405904058,high
+Wa West,Upper West,Wa West,       Wa West,78936,96957,1.886947326056898,48.33948339483395,moderate
+Wassa Amenfi Central,Western,Wassa Amenfi Central,       Wassa Amenfi Central,67705,117999,5.179840446980788,85.97785977859779,high
+Wassa Amenfi East Municipal,Western,Wassa Amenfi East Municipal,       Wassa Amenfi East Municipal,81731,179696,7.424833852283297,93.72693726937268,high
+Wassa Amenfi West Municipal,Western,Wassa Amenfi West Municipal,       Wassa Amenfi West Municipal,90278,131000,3.4425060201500157,70.84870848708486,elevated
+Wassa East,Western,Wassa East,       Wassa East,79376,99641,2.0885815880420155,50.55350553505535,elevated
+Wenchi Municipal,Bono,Wenchi Municipal,       Wenchi Municipal,86056,124758,3.433799244405611,70.47970479704797,elevated
+West Gonja,Savannah,West Gonja,       West Gonja Municipal,36541,63449,5.144328151523725,85.60885608856088,high
+West Mamprusi Municipal,North East,West Mamprusi Municipal,       West Mamprusi Municipal,116234,175755,3.8305023081188327,74.53874538745387,elevated
+Yendi Municipal,Northern,Yendi Municipal,       Yendi Municipal,113760,154421,2.8170553298794365,61.99261992619927,elevated
+Zabzugu,Northern,Zabzugu,       Zabzugu,61840,82846,2.6941352318164746,59.40959409594095,elevated
+North East Gonja,Savannah,North East Gonja,       North East Gonja,28531,39404,2.9787401281960335,64.20664206642066,elevated
+East Gonja Municipal,Savannah,East Gonja Municipal,       East Gonja Municipal,101517,117755,1.358047202540691,39.85239852398524,moderate
+Bolgatanga East,Upper East,Bolgatanga East,       Bolgatanga East,27529,38824,3.1747967591650106,66.42066420664207,elevated
+KMA-Manhyia South,Ashanti,KMA-Manhyia South,       KMA-Manhyia South,79484,38138,-6.457901385616493,0.36900369003690037,low
+Pru East,Bono East,Pru East,       Pru East,68559,100840,3.5698834476715735,73.06273062730627,elevated
+CCMA-Cape Coast South,Central,CCMA-Cape Coast South,       CCMA-Cape Coast South,81055,70286,-1.2875959423638283,11.07011070110701,low
+TMA-Tema Central,Greater Accra,TMA-Tema Central,       TMA-Tema Central,60997,66191,0.7456738528713869,29.520295202952028,moderate
+Tempane,Upper East,Tempane,       Tempane,68611,86993,2.1814047696680827,52.02952029520295,elevated
+Bunkpurugu Nakpanduri,North East,Bunkpurugu Nakpanduri,       Bunkpurugu Nakpanduri,67731,82384,1.7963738215033054,46.125461254612546,moderate
+Nanton,Northern,Nanton,       Nanton,44988,50767,1.1047004250626102,34.31734317343174,moderate
+Berekum East Municipal,Bono,Berekum East Municipal,       Berekum East Municipal,90281,106252,1.4918052686867078,42.80442804428044,moderate
+Keta Municipal,Volta,Keta Municipal,       Keta Municipal,61821,78862,2.237913636631017,52.767527675276746,elevated
+Weija Gbawe Municipal,Greater Accra,Weija Gbawe Municipal,       Weija Gbawe Municipal,185525,213674,1.292479833899285,37.63837638376384,moderate
+Ga North Municipal,Greater Accra,Ga North Municipal,       Ga North Municipal,100904,235292,8.000847054420369,94.4649446494465,high
+Krowor Municipal,Greater Accra,Krowor Municipal,       Krowor Municipal,99062,143012,3.394360991631218,69.37269372693727,elevated
+AMA-Ablekuma South,Greater Accra,AMA-Ablekuma South,       AMA-Ablekuma South,195256,110158,-5.070529278130554,1.4760147601476015,low
+Atwima Nwabiagya North,Ashanti,Atwima Nwabiagya North,       Atwima Nwabiagya North,61606,155025,8.751293164365382,95.5719557195572,high
+Obuasi East,Ashanti,Obuasi East,       Obuasi East,74335,92401,1.9974685469784426,49.44649446494465,moderate
+Akrofuom,Ashanti,Akrofuom,       Akrofuom,73806,49291,-3.603458878832,2.952029520295203,low
+Ejisu Municipal,Ashanti,Ejisu Municipal,       Ejisu Municipal,93238,180723,6.201129176096298,90.03690036900369,high
+Gomoa Central,Central,Gomoa Central,       Gomoa Central,122521,82592,-3.5216720472935004,3.3210332103321036,low
+Afigya Kwabre South,Ashanti,Afigya Kwabre South,       Afigya Kwabre South,92228,234667,8.860856817190443,95.9409594095941,high
+Assin Fosu Municipal,Central,Assin Fosu Municipal,       Assin Fosu Municipal,83534,88753,0.5524613429056746,25.830258302583026,moderate
+Amansie West,Ashanti,Amansie West,       Amansie West,72350,112627,4.105359724378133,79.33579335793358,high
+Ahafo Ano South East,Ashanti,Ahafo Ano South East,       Ahafo Ano South East,57653,63468,0.87740462938517,31.365313653136536,moderate
+Adansi North,Ashanti,Adansi North,       Adansi North,39181,54155,2.9860635935563984,64.57564575645756,elevated
+Ayawaso North Municipal,Greater Accra,Ayawaso North Municipal,       Ayawaso North Municipal,92366,63386,-3.3649545080703724,4.797047970479705,low
+Guan,Oti,Guan,       Guan,29849,28238,-0.5031187315279406,15.498154981549817,low
+Okere,Eastern,Okere,       Okere,60004,51675,-1.349333055449875,10.70110701107011,low
+Akwapim South Municipal,Eastern,Akwapim South Municipal,       Akwapim South Municipal,36742,76922,6.947741060883317,92.619926199262,high
+Akyemansa,Eastern,Akyemansa,       Akyemansa,95587,91038,-0.4422901469123164,15.867158671586715,low
+Asuogyaman,Eastern,Asuogyaman,       Asuogyaman,95927,101256,0.4927050732925098,24.354243542435423,low
+Atiwa West,Eastern,Atiwa West,       Atiwa West,59786,61219,0.21555998827382794,20.66420664206642,low
+Ayensuano,Eastern,Ayensuano,       Ayensuano,75787,94594,2.0355984137903516,49.815498154981555,moderate
+Asene Manso Akroso,Eastern,Asene Manso Akroso,       Asene Manso Akroso,75027,77498,0.2950168737103853,21.40221402214022,low
+Birim North,Eastern,Birim North,       Birim North,77077,82669,0.6387565008833862,26.937269372693727,moderate
+Achiase,Eastern,Achiase,       Achiase,71827,56348,-2.18232331205106,8.487084870848708,low
+Denkyembuor,Eastern,Denkyembuor,       Denkyembuor,77039,77029,-0.0011801094922048172,18.081180811808117,low
+Abuakwa South Municipal,Eastern,Abuakwa South Municipal,       Abuakwa South Municipal,87616,89051,0.1477964719711622,20.29520295202952,low
+Fanteakwa North,Eastern,Fanteakwa North,       Fanteakwa North,58144,56987,-0.18255607755668368,16.974169741697416,low
+Kwaebibirem Municipal,Eastern,Kwaebibirem Municipal,       Kwaebibirem Municipal,111480,121698,0.8004352484670685,30.996309963099634,moderate
+Kwahu Afram Plains North,Eastern,Kwahu Afram Plains North,       Kwahu Afram Plains North,98289,66555,-3.4823168690620188,4.059040590405904,low
+Kwahu Afram Plains South,Eastern,Kwahu Afram Plains South,       Kwahu Afram Plains South,112302,74002,-3.720824917846721,2.5830258302583027,low
+Kwahu East,Eastern,Kwahu East,       Kwahu East,75232,80233,0.5867897164923974,26.199261992619927,moderate
+Kwahu South Municipal,Eastern,Kwahu South Municipal,       Kwahu South Municipal,67948,79851,1.4782716731739587,42.435424354243544,moderate
+Kwahu West Municipal,Eastern,Kwahu West Municipal,       Kwahu West Municipal,90537,145429,4.402610070666113,80.44280442804428,high
+Lower Manya Krobo Municipal,Eastern,Lower Manya Krobo Municipal,       Lower Manya Krobo Municipal,87021,121849,3.107609520117194,65.31365313653137,elevated
+New Juaben North Municipal,Eastern,New Juaben North Municipal,       New Juaben North Municipal,57026,88716,4.099368457658037,78.96678966789668,high
+Nsawam Adoagyiri Municipal,Eastern,Nsawam Adoagyiri Municipal,       Nsawam Adoagyiri Municipal,83312,155597,5.843223963669297,88.19188191881919,high
+Suhum Municipal,Eastern,Suhum Municipal,       Suhum Municipal,88125,126403,3.3336236386237506,67.89667896678966,elevated
+Upper Manya Krobo,Eastern,Upper Manya Krobo,       Upper Manya Krobo,70239,70612,0.04816058806695889,18.81918819188192,low
+Upper West Akim,Eastern,Upper West Akim,       Upper West Akim,84794,95855,1.120888562620359,35.79335793357934,moderate
+West Akim Municipal,Eastern,West Akim Municipal,       West Akim Municipal,105995,117681,0.9553129016308892,32.47232472324723,moderate
+Yilo Krobo Municipal,Eastern,Yilo Krobo Municipal,       Yilo Krobo Municipal,86013,122398,3.2590683582911284,67.52767527675276,elevated
+New Juaben South Municipal,Eastern,New Juaben South Municipal,       New Juaben South Municipal,120511,129741,0.6731566774239583,27.67527675276753,moderate
+Akwapim North Municipal,Eastern,Akwapim North Municipal,       Akwapim North Municipal,74712,105315,3.170262042413974,66.05166051660517,elevated
+Birim Central Municipal,Eastern,Birim Central Municipal,       Birim Central Municipal,66352,76302,1.2783311981183543,37.269372693726936,moderate
+Fanteakwa South,Eastern,Fanteakwa South,       Fanteakwa South,48365,54634,1.1141609428980237,35.05535055350554,moderate
+Birim South,Eastern,Birim South,       Birim South,45604,35654,-2.2127344292129925,8.118081180811808,low
+Abuakwa North Municipal,Eastern,Abuakwa North Municipal,       Abuakwa North Municipal,76592,76195,-0.047232377529227154,17.712177121771216,low
+Atiwa East,Eastern,Atiwa East,       Atiwa East,48463,64647,2.6540738672527153,58.30258302583026,elevated
+Asante Akim Central Municipal,Ashanti,Asante Akim Central Municipal,       Asante Akim Central Municipal,70039,91673,2.477237550546252,55.35055350553506,elevated
+Offinso Municipal,Ashanti,Offinso Municipal,       Offinso Municipal,74549,137272,5.706976006523634,87.82287822878229,high
+Techiman Municipal,Bono East,Techiman Municipal,       Techiman Municipal,142079,243335,5.013021265238815,85.23985239852398,high

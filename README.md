@@ -1,9 +1,20 @@
-# Ghana Offline Maps
+# AgriPulse Ghana
 
-An offline-first interactive map of Ghana built with **React + Vite + MapLibre GL**. It renders
-a full vector basemap, 3D buildings, and a searchable index of ~10,700 places (regions, districts,
-hospitals, towns, neighbourhoods, villages) **with no internet connection and no Mapbox token** —
-all tiles, fonts, and icons are served locally.
+**A Web-Based Approach to Supporting Lenders' Credit Decisions for Smallholder Farmers Using Machine
+Learning Algorithms: Advancing Financial Inclusion (SDG 8.10) and Sustainable Production (SDG 12)
+in Sub-Saharan Africa: A Ghana Prototype**
+
+**Live demo:** https://bryanspirit.github.io/ghana-offline-maps/ (static build, no backend; deployed by `.github/workflows/pages.yml` on every push)
+
+**District intelligence for sustainable farm finance.** AgriPulse maps food-system pressure across
+Ghana's districts. It combines population growth from the 2021 Population & Housing Census with
+agricultural household data from the Ghana Census of Agriculture, so that lenders, fintechs and
+planners can see which farming communities need investment most.
+
+It is built on an offline-first map of Ghana (**React + Vite + MapLibre GL**). The full vector
+basemap, 3D buildings and a searchable index of about 10,700 places (regions, districts, hospitals,
+towns, neighbourhoods, villages) all work **with no internet connection and no Mapbox token**.
+Tiles, fonts and icons are served locally.
 
 ## Tech stack
 
@@ -33,6 +44,73 @@ pmtiles extract https://demo-bucket.protomaps.com/v4.pmtiles public/ghana.pmtile
 ```
 
 After that the app runs fully offline.
+
+## Data & models: Jupyter notebooks (server/ml)
+
+Every number the web app shows is computed in one of six notebooks in
+`server/ml/notebooks/`, one per tab plus one for the landing page. Each follows the ML lifecycle: problem
+definition, data collection, preparation, EDA, feature engineering, modelling,
+evaluation, interpretation, deployment and monitoring. The Node API only loads
+the notebooks' output files. It computes nothing itself.
+
+| Tab | Notebook | What it produces |
+|---|---|---|
+| Landing page | `00_problem_discovery.ipynb` | The problem story: Sub-Saharan Africa evidence, country typology, why Ghana, SDG impact → `src/data/landingStory.json` |
+| Credit Check | `01_credit_check.ipynb` | Findex 2025 models (logistic regression vs gradient boosting), browser scorer `src/data/creditModel.json` |
+| Explore Map | `02_explore_map.ipynb` | GSS census layers: population, 2010→21 growth, phones, farmers, urban, education; population pressure |
+| District Insights | `03_district_insights.ipynb` | MRP district finance-access estimates, food-system pressure signal, validation |
+| Lending Planner | `04_lending_planner.ipynb` | Green farm-finance opportunity score, channel/product rules `src/data/lendingRules.json`, sourced green-practice impact `src/data/practiceImpact.json` |
+| Compare Countries | `05_compare_countries.ipynb` | Country indicators (Findex, IMF FAS, WDI) and the cross-country driver model |
+
+**New collaborator? Start with [docs/DATA_ACCESS.md](docs/DATA_ACCESS.md)**: how to get each
+data source (the Findex microdata needs your own free World Bank account) and rebuild everything.
+
+`server/ml/README.md` traces each UI element to its notebook, and
+`server/ml/output/lineage.json` records which notebook wrote each artifact (with a hash).
+
+```bash
+cd server/ml
+python -m venv .venv && .venv/Scripts/pip install -r requirements.txt   # macOS/Linux: .venv/bin/...
+# Download the Findex 2025 world microdata (accept the World Bank terms) into data/raw/:
+#   https://microdata.worldbank.org/index.php/catalog/7860/get-microdata
+.venv/Scripts/python run_notebooks.py   # runs 01 -> 05 in order, saving outputs in the notebooks
+cd .. && npm run ingest:all             # loads every notebook output into Postgres
+npm run export:static                   # (API running) refresh public/static-api for the static site
+```
+
+Or open them interactively: `.venv/Scripts/jupyter lab notebooks/` (after `pip install jupyterlab`).
+
+The raw Findex file is gitignored: the World Bank's terms forbid redistributing it. Only
+aggregated, district-level outputs are committed.
+
+## Hosting with static data (no backend)
+
+The whole app can run as a static site: every API response is pre-exported to
+JSON in `public/static-api/`, and a static build reads those files instead of
+calling the API.
+
+```bash
+# 1. With the API running (cd server && npm start), refresh the exported data:
+cd server && npm run export:static
+# 2. Build the static flavour (uses .env.static -> VITE_STATIC_DATA=true):
+cd .. && npm run build:static      # output in dist/
+```
+
+**GitHub Pages** (the live demo) builds this flavour automatically via
+`.github/workflows/pages.yml`, under the `/<repo>/` sub-path (`PAGES_BASE`).
+`vercel.json` is also set up for this: Vercel runs `npm run build:static`, proxies the
+GSS Stats page's StatsBank calls, and serves everything else as the SPA.
+
+**Basemap:** the full `public/ghana.pmtiles` (~226 MB) is too big for git, so the
+static build uses `public/ghana-web.pmtiles` (45 MB, zoom 0-13), committed to the
+repo and set via `VITE_PMTILES_URL` in `.env.static`. Zoomed right in, 3D
+buildings are coarser than the full file (small buildings drop out). To
+regenerate it, or to use full detail from object storage with range requests
+and CORS (e.g. Cloudflare R2), see [pmtiles](https://github.com/protomaps/go-pmtiles):
+
+```bash
+pmtiles extract public/ghana.pmtiles public/ghana-web.pmtiles --maxzoom=13
+```
 
 ## Search index
 

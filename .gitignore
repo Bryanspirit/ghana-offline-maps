@@ -131,3 +131,16 @@ dist
 
 # Offline basemap tiles — large (~226 MB), regenerated locally (see README)
 public/ghana.pmtiles
+
+# Findex microdata — World Bank terms forbid redistribution; each user downloads it
+server/ml/data/raw/
+# Intermediate census cube pulls (regenerable from GSS StatsBank)
+server/ml/data/cache/
+# Python virtualenv for the ML pipeline
+server/ml/.venv/
+__pycache__/
+
+# Claude Code local instructions and settings: never committed
+CLAUDE.md
+**/CLAUDE.md
+.claude/

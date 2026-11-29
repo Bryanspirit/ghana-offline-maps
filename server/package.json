@@ -1,0 +1,24 @@
+{
+  "name": "agripulse-server",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/app.js",
+    "start": "node src/app.js",
+    "test": "node --test test/*.test.js",
+    "migrate": "node src/migrate.js",
+    "seed:districts": "node src/seedDistricts.js",
+    "ingest:population": "node src/ingestPopulation.js",
+    "ingest:agriculture": "node src/ingestAgriculture.js",
+    "ingest:finance": "node src/ingestFinanceModel.js",
+    "ingest:all": "node src/ingestAll.js",
+    "export:static": "node src/exportStatic.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.1",
+    "node-cron": "^4.6.0",
+    "pg": "^8.13.1"
+  }
+}

@@ -1,0 +1,10 @@
+pandas>=2.2
+numpy>=2.0
+scikit-learn>=1.7
+scipy>=1.14
+requests>=2.32
+matplotlib>=3.9
+# notebook execution (run_notebooks.py)
+ipykernel>=6.29
+nbformat>=5.10
+nbclient>=0.10

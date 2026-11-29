@@ -1,7 +1,11 @@
 import axios from 'axios';
 
 // Base URL configured to route through the Vite dev proxy
-const GSS_BASE_URL = '/api/gss';
+// Dev/Docker proxy through /api/gss; a static build (no proxy available on
+// GitHub Pages) calls StatsBank directly. It sends Access-Control-Allow-Origin: *.
+const GSS_BASE_URL = import.meta.env.VITE_STATIC_DATA === 'true'
+  ? 'https://statsbank.statsghana.gov.gh/api/v1/en'
+  : '/api/gss';
 
 /**
  * Fetch catalog directory structure or details of a specific database directory.

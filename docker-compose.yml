@@ -1,4 +1,35 @@
 services:
+  # Postgres for the Insights backend (indicator catalog, values, predictions).
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      - "5436:5432"
+    environment:
+      - POSTGRES_USER=godseye
+      - POSTGRES_PASSWORD=godseye
+      - POSTGRES_DB=godseye
+    volumes:
+      - godseye-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U godseye"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Insights API (Express + pg) — talks to postgres over the compose network.
+  backend:
+    build:
+      context: ./server
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      - DATABASE_URL=postgresql://godseye:godseye@postgres:5432/godseye
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   # Development Service: Uses Vite dev server with Hot Module Replacement (HMR)
   frontend-dev:
     build:
@@ -14,13 +45,28 @@ services:
       - NODE_ENV=development
       # Ensure Vite hot-reloading works properly inside Docker on Windows/WSL
       - WATCHPACK_POLLING=true
+      # Container-network hostname for the backend, not "localhost" (which inside
+      # the container means the container itself). See vite.config.js.
+      - API_PROXY_TARGET=http://backend:4000
+    depends_on:
+      - backend
 
   # Production Service: Builds the app and serves it via Nginx
   frontend-prod:
     build:
       context: .
       target: production
+    restart: unless-stopped
     ports:
       - "38292:80"
     environment:
       - NODE_ENV=production
+    depends_on:
+      - backend
+
+volumes:
+  # Named explicitly so the database survives the project folder being renamed
+  # (Compose otherwise prefixes volumes with the folder name). This is the
+  # volume created when the folder was called "maptesting".
+  godseye-pgdata:
+    name: maptesting_godseye-pgdata

@@ -252,6 +252,11 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave, stickyS
     .slice(0, 3);
   const district = DISTRICTS.find((d) => d.name === form.district) ?? null;
   const step = LADDER[rec.stepIndex];
+  // What still stands between a green-ready score and the green asset loan (mirrors recommend()).
+  const missing = [
+    ...(form.finance.mobileMoney || form.finance.bankAccount ? [] : ["a mobile money or bank account"]),
+    ...(form.finance.repaidLoan ? [] : ["a repaid loan"]),
+  ];
 
   return (
     <div>
@@ -366,8 +371,16 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave, stickyS
               <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
                 Recommended next step{form.name ? ` for ${form.name.split(" ")[0]}` : ""}
               </p>
-              <h2 className="mt-1 text-xl font-bold text-gray-900">{step.product}</h2>
-              <p className="mt-1 text-sm text-gray-600">{step.detail}</p>
+              {/* Every rung's text is stacked in one grid cell and only the current one is visible,
+                  so the card keeps the height of the tallest and doesn't jump when the rung changes. */}
+              <div className="grid">
+                {LADDER.map((l) => (
+                  <div key={l.id} className={`col-start-1 row-start-1 ${l.id === step.id ? "" : "invisible"}`}>
+                    <h2 className="mt-1 text-xl font-bold text-gray-900">{l.product}</h2>
+                    <p className="mt-1 text-sm text-gray-600">{l.detail}</p>
+                  </div>
+                ))}
+              </div>
 
               <ol className="mt-4 grid grid-cols-4 gap-1.5" aria-label="Financial product ladder">
                 {LADDER.map((l, i) => {
@@ -421,7 +434,7 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave, stickyS
                   </span>
                 </div>
               )}
-              <ul className="mt-3 space-y-1 text-sm text-gray-800">
+              <ul className="mt-3 min-h-10 space-y-1 text-sm text-gray-800">
                 {rec.reasons.map((r) => (
                   <li key={r} className="flex gap-2">
                     <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
@@ -452,11 +465,11 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave, stickyS
                 />
                 <div className="absolute -top-1 h-4 w-0.5 bg-gray-800" style={{ left: `${GREEN_THRESHOLD}%` }} />
               </div>
-              {rec.greenTerms ? (
-                <p className="mt-2 text-xs font-medium text-emerald-700">✓ Qualifies for green loan terms</p>
-              ) : (
-                <div className="mt-2">
-                  <p className="text-xs text-gray-600">{GREEN_THRESHOLD - score} points to green terms:</p>
+              {/* The suggestions and the message share one grid cell, so the card keeps its height
+                  when the score crosses the bar and the practices list below doesn't shift. */}
+              <div className="mt-2 grid">
+                <div className={`col-start-1 row-start-1 ${rec.greenTerms ? "invisible" : ""}`}>
+                  <p className="text-xs text-gray-600">{Math.max(0, GREEN_THRESHOLD - score)} points to green terms:</p>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {suggestions.map((p) => (
                       <button
@@ -470,7 +483,14 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave, stickyS
                     ))}
                   </div>
                 </div>
-              )}
+                {rec.greenTerms && (
+                  <p className="col-start-1 row-start-1 text-xs font-medium text-emerald-700">
+                    {rec.step === "green_asset"
+                      ? "✓ Qualifies for green loan terms"
+                      : `✓ Farm practices meet the green bar. Green terms unlock after: ${missing.join(" and ")}.`}
+                  </p>
+                )}
+              </div>
             </section>
 
             <div className="order-4 space-y-4" aria-live="polite">

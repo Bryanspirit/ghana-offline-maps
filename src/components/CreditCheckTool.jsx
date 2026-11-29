@@ -358,6 +358,8 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
   const impact = practiceImpact(activePractices, form.hectares);
   const district = DISTRICTS.find((d) => d.name === form.district) ?? null;
   const step = LADDER[rec.stepIndex];
+  const isGreen = rec.step === "green_asset";
+  const reasonLines = isGreen ? ["Qualifies for green loan terms.", ...rec.reasons] : rec.reasons;
   // Unticked practices, biggest points first: the quickest ways to close the score gap.
   const gapClosers = PRACTICES.filter((p) => !form.practices[p.id])
     .sort((a, b) => b.points - a.points)
@@ -515,7 +517,8 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
 
         {/* ---- Results ---- */}
         <div className="space-y-3 lg:sticky lg:top-4 lg:col-span-2 lg:self-start" aria-live="polite">
-          <section className="rounded-xl border-2 border-emerald-500 bg-white p-3">
+          <section className={`rounded-xl border-2 p-3 transition-colors duration-300 motion-reduce:transition-none ${
+            isGreen ? "border-emerald-600 bg-emerald-50/50 ring-4 ring-emerald-100" : "border-emerald-500 bg-white"}`}>
             <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
               Recommended next step{form.name ? ` for ${form.name.split(" ")[0]}` : ""}
             </p>
@@ -523,7 +526,7 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
             <p className="mt-0.5 text-xs text-gray-600">{step.detail}</p>
             <Ladder stepIndex={rec.stepIndex} />
             <ul className="mt-3 space-y-1 text-xs text-gray-800">
-              {rec.reasons.map((r) => (
+              {reasonLines.map((r) => (
                 <li key={r} className="flex gap-2">
                   <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
                   {r}
@@ -551,7 +554,7 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
                 {rec.greenTerms && (
                   <p className="mt-1 text-xs text-gray-600">
                     {rec.step === "green_asset"
-                      ? "✓ Qualifies for green loan terms."
+                      ? "Farm practices meet the green bar."
                       : `Farm practices meet the green bar. Green terms unlock after: ${missingForGreen.join(", ")}.`}
                   </p>
                 )}

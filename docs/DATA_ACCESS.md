@@ -12,7 +12,8 @@ notebooks** in `server/ml/notebooks/`, for example to change a model or refresh 
 | **World Bank WDI** | GDP per capita | Automatic (open API) | Cached copy: no |
 
 The notebooks' **outputs** are committed (`server/ml/output/`, `src/data/`, `public/static-api/`).
-The **inputs** in `server/ml/data/` are gitignored.
+The **inputs** in `server/ml/data/raw/` and `server/ml/data/cache/` are gitignored. For each source's
+link, licence and the list of committed datasets, see [server/ml/data/README.md](../server/ml/data/README.md).
 
 ---
 

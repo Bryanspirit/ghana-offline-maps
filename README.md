@@ -81,7 +81,40 @@ npm run export:static                   # (API running) refresh public/static-ap
 Or open them interactively: `.venv/Scripts/jupyter lab notebooks/` (after `pip install jupyterlab`).
 
 The raw Findex file is gitignored: the World Bank's terms forbid redistributing it. Only
-aggregated, district-level outputs are committed.
+aggregated, district-level outputs are committed. **[server/ml/data/README.md](server/ml/data/README.md)**
+links every source, says how to download it, and lists the processed datasets that are committed.
+
+### The trained model
+
+The app uses four **regularised logistic regression** models trained on Findex 2025 (33,836 adults,
+34 Sub-Saharan African countries). Gradient boosting was trained as a challenger but never beat logistic
+regression by the required 0.01 AUC on held-out Ghanaian respondents.
+
+| File | What it is |
+|---|---|
+| [`src/data/creditModel.json`](src/data/creditModel.json) | **The deployed model.** For each target: intercept (with Ghana's country effect folded in), coefficients for the 11 features, and Ghana's feature means. The browser scores a farmer with it (`src/utils/creditCheck.js`). |
+| [`server/ml/output/model_card.json`](server/ml/output/model_card.json) | **The model card.** Training data, countries, features, cross-validated AUC and Brier for both models, the chosen model, Ghana drivers, poststratification assumptions and validation. |
+| `server/ml/output/models/*.pkl` | The fitted scikit-learn pipelines. These are not committed: notebook 01 rebuilds them, and pickles are tied to the scikit-learn version and unsafe to load from an untrusted source. The JSON above holds the same coefficients. |
+
+Scoring a profile with the JSON needs no Python or scikit-learn:
+
+```
+p = 1 / (1 + exp(-(intercept + Σ coef[f] × x[f])))
+```
+
+Each `x[f]` is 0 or 1: `female`, `urban`, `has_phone`, `farmer`, the age band (vs 15–24) and the education level (vs primary or less).
+
+| Target (held-out Ghanaians) | AUC | Brier |
+|---|---|---|
+| Any account | 0.830 | 0.107 |
+| Formal account | 0.775 | 0.185 |
+| Borrowed formally | 0.677 | 0.190 |
+| Digital farm information (farmers) | 0.788 | 0.122 |
+
+### Impact
+
+**[IMPACT.md](IMPACT.md)** gathers every impact figure in one place (grain loss avoided, water saved,
+extra harvest and financial inclusion), with the method, assumptions, sources and limits.
 
 ## Hosting with static data (no backend)
 

@@ -330,6 +330,11 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
   const impact = practiceImpact(activePractices, form.hectares);
   const district = DISTRICTS.find((d) => d.name === form.district) ?? null;
   const step = LADDER[rec.stepIndex];
+  // What still stands between a farmer who meets the score bar and the green rung.
+  const missingForGreen = [
+    !(form.finance.mobileMoney || form.finance.bankAccount) && "a mobile money or bank account",
+    !form.finance.repaidLoan && "a repaid loan",
+  ].filter(Boolean);
 
   const tabIndex = TABS.findIndex(([id]) => id === tab);
   const counts = {
@@ -512,8 +517,10 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
               <div>
                 <h3 className="text-sm font-semibold text-gray-900">Sustainability score</h3>
                 <p className="mt-1 text-xs text-gray-600">
-                  {rec.greenTerms
+                  {rec.step === "green_asset"
                     ? "✓ Qualifies for green loan terms."
+                    : rec.greenTerms
+                    ? `Farm practices meet the green bar. Green terms unlock after: ${missingForGreen.join(", ")}.`
                     : `${GREEN_THRESHOLD - score} more points unlock green terms. Biggest gains: ${PRACTICES.filter((p) => !form.practices[p.id])
                         .sort((a, b) => b.points - a.points)
                         .slice(0, 2)

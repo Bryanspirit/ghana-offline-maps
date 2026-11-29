@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import DistrictsData from "../geoData/District_272.json";
 import { apiUrl } from "../utils/api";
 import {
@@ -164,6 +164,32 @@ const PracticeTile = ({ practice: p, checked, onChange }) => {
   );
 };
 
+/** Eases a displayed integer towards `target` over ~300ms; jumps straight there under reduced motion. */
+const useAnimatedNumber = (target) => {
+  const [value, setValue] = useState(target);
+  const current = useRef(target);
+  useEffect(() => {
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      current.current = target;
+      setValue(target);
+      return undefined;
+    }
+    const from = current.current;
+    const start = performance.now();
+    let raf;
+    const tick = (now) => {
+      const t = Math.min((now - start) / 300, 1);
+      current.current = from + (target - from) * (1 - (1 - t) ** 3);
+      setValue(Math.round(current.current));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return value;
+};
+
 /** Semicircle gauge for the 0–100 sustainability score, with the green-terms threshold marked. */
 const ScoreGauge = ({ score, threshold }) => {
   const r = 52, cx = 64, cy = 64;
@@ -171,17 +197,19 @@ const ScoreGauge = ({ score, threshold }) => {
     const a = Math.PI * (1 - v / 100);
     return [cx + r * Math.cos(a), cy - r * Math.sin(a)];
   };
-  const [ex, ey] = point(Math.max(score, 0.01));
   const [tx1, ty1] = point(threshold);
   const ok = score >= threshold;
+  const shown = useAnimatedNumber(score);
+  const arc = `M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`;
   return (
     <svg viewBox="0 0 128 76" className="w-28" role="img" aria-label={`Sustainability score ${score} of 100; ${threshold} unlocks green terms`}>
-      <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke="#e5e7eb" strokeWidth="12" strokeLinecap="round" />
-      {score > 0 && (
-        <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${ex} ${ey}`} fill="none" stroke={ok ? "#059669" : "#f59e0b"} strokeWidth="12" strokeLinecap="round" />
-      )}
+      <path d={arc} fill="none" stroke="#e5e7eb" strokeWidth="12" strokeLinecap="round" />
+      {/* One full-length arc revealed by dash offset, so the fill can transition. */}
+      <path d={arc} pathLength="100" fill="none" stroke={ok ? "#059669" : "#f59e0b"} strokeWidth="12" strokeLinecap="round"
+        strokeDasharray="100" strokeDashoffset={100 - score} opacity={score > 0 ? 1 : 0}
+        className="transition-[stroke-dashoffset,stroke] duration-300 ease-out motion-reduce:transition-none" />
       <line x1={tx1} y1={ty1} x2={cx + (tx1 - cx) * 0.72} y2={cy + (ty1 - cy) * 0.72} stroke="#111827" strokeWidth="2" />
-      <text x={cx} y={cy - 6} textAnchor="middle" fontSize="22" fontWeight="700" fill="#111827">{score}</text>
+      <text x={cx} y={cy - 6} textAnchor="middle" fontSize="22" fontWeight="700" fill="#111827">{shown}</text>
       <text x={cx} y={cy + 9} textAnchor="middle" fontSize="8" fill="#6b7280">of 100 · {threshold} unlocks green</text>
     </svg>
   );
@@ -330,6 +358,17 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
   const impact = practiceImpact(activePractices, form.hectares);
   const district = DISTRICTS.find((d) => d.name === form.district) ?? null;
   const step = LADDER[rec.stepIndex];
+  const isGreen = rec.step === "green_asset";
+  const reasonLines = isGreen ? ["Qualifies for green loan terms.", ...rec.reasons] : rec.reasons;
+  // Unticked practices, biggest points first: the quickest ways to close the score gap.
+  const gapClosers = PRACTICES.filter((p) => !form.practices[p.id])
+    .sort((a, b) => b.points - a.points)
+    .slice(0, 3);
+  // What still stands between a farmer who meets the score bar and the green rung.
+  const missingForGreen = [
+    !(form.finance.mobileMoney || form.finance.bankAccount) && "a mobile money or bank account",
+    !form.finance.repaidLoan && "a repaid loan",
+  ].filter(Boolean);
 
   const tabIndex = TABS.findIndex(([id]) => id === tab);
   const counts = {
@@ -478,7 +517,8 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
 
         {/* ---- Results ---- */}
         <div className="space-y-3 lg:sticky lg:top-4 lg:col-span-2 lg:self-start" aria-live="polite">
-          <section className="rounded-xl border-2 border-emerald-500 bg-white p-3">
+          <section className={`rounded-xl border-2 p-3 transition-colors duration-300 motion-reduce:transition-none ${
+            isGreen ? "border-emerald-600 bg-emerald-50/50 ring-4 ring-emerald-100" : "border-emerald-500 bg-white"}`}>
             <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
               Recommended next step{form.name ? ` for ${form.name.split(" ")[0]}` : ""}
             </p>
@@ -486,7 +526,7 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
             <p className="mt-0.5 text-xs text-gray-600">{step.detail}</p>
             <Ladder stepIndex={rec.stepIndex} />
             <ul className="mt-3 space-y-1 text-xs text-gray-800">
-              {rec.reasons.map((r) => (
+              {reasonLines.map((r) => (
                 <li key={r} className="flex gap-2">
                   <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
                   {r}
@@ -511,15 +551,13 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
               <ScoreGauge score={score} threshold={GREEN_THRESHOLD} />
               <div>
                 <h3 className="text-sm font-semibold text-gray-900">Sustainability score</h3>
-                <p className="mt-1 text-xs text-gray-600">
-                  {rec.greenTerms
-                    ? "✓ Qualifies for green loan terms."
-                    : `${GREEN_THRESHOLD - score} more points unlock green terms. Biggest gains: ${PRACTICES.filter((p) => !form.practices[p.id])
-                        .sort((a, b) => b.points - a.points)
-                        .slice(0, 2)
-                        .map((p) => p.label.split(",")[0].toLowerCase())
-                        .join(" or ")}.`}
-                </p>
+                {rec.greenTerms && (
+                  <p className="mt-1 text-xs text-gray-600">
+                    {rec.step === "green_asset"
+                      ? "Farm practices meet the green bar."
+                      : `Farm practices meet the green bar. Green terms unlock after: ${missingForGreen.join(", ")}.`}
+                  </p>
+                )}
                 {!rec.greenTerms && tab !== "farm" && (
                   <button type="button" onClick={() => setTab("farm")} className="mt-1 text-xs font-medium text-emerald-700 hover:underline">
                     Record farm practices →
@@ -527,6 +565,19 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave }) => {
                 )}
               </div>
             </div>
+            {!rec.greenTerms && (
+              <div className="mt-2">
+                <p className="text-xs text-gray-600">{GREEN_THRESHOLD - score} more points unlock green terms:</p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {gapClosers.map((p) => (
+                    <button key={p.id} type="button" onClick={() => setPractice(p.id, true)}
+                      className="rounded-full border border-emerald-300 bg-white px-2.5 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1">
+                      Add {p.label.split(",")[0].toLowerCase()}, +{p.points}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             {activePractices.length > 0 && (
               <dl className="mt-3 grid grid-cols-3 gap-2 rounded-lg bg-emerald-50 p-3 text-sm">
                 <div><dt className="text-[11px] text-emerald-900/70">Grain loss avoided</dt>

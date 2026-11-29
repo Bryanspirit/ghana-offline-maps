@@ -1,35 +1,42 @@
-# AgriPulse Ghana: 2-minute demo script
+# AgriPulse Ghana: 2½-minute demo script
 
 **Track:** Finance, covering financial inclusion and sustainable finance.
-**One line:** AgriPulse shows fintechs where Ghana's reachable but unbanked farmers are, what to offer
-each one, and how to make sustainable farming the route to better credit.
+**Title:** *A Web-Based Approach to Supporting Lenders' Credit Decisions for Smallholder Farmers Using
+Machine Learning Algorithms: Advancing Financial Inclusion (SDG 8.10) and Sustainable Production
+(SDG 12) in Sub-Saharan Africa: A Ghana Prototype*
+**One line:** AgriPulse shows lenders which of Africa's farmers are likely to qualify for finance and
+which farm sustainably, then turns that into a lending plan.
 
 ---
 
 ## Before you present (5 minutes beforehand)
 
-- [ ] Open the hosted site (or `npm run dev`) in a **fresh browser window** at full screen.
-- [ ] Open **Lending Planner → "Start a new plan"** (top right) so no old shortlist or test farmers show.
-- [ ] Visit each page once so the maps and data are cached: Lending Planner, Explore Map, Credit Check,
-      Compare Countries.
-- [ ] Have two tabs ready: **Tab 1** `/plan` and **Tab 2** `/general-map`.
-- [ ] Browser zoom at 100%. Close notifications.
+- [ ] Open the live site in a **fresh browser window**, full screen:
+      https://bryanspirit.github.io/ghana-offline-maps/ (hard refresh: **Ctrl+F5**).
+- [ ] On the landing page, check that **all collapsed sections are closed** (they start closed after a refresh).
+- [ ] Open **View the application**, then click **Start a new plan** (top right) so no old shortlist or
+      farmers show. Leave Step 1 on **Ghana**.
+- [ ] Visit the Lending Planner and Credit Check once so the data is cached, then go back to the landing page.
+- [ ] Browser zoom 100%. Close notifications.
 
 ---
 
-## The script (about 2:00)
+## The script (about 2:30)
 
 | Time | On screen | Say |
 |---|---|---|
-| **0:00–0:15** | Landing page | "In Ghana, **81% of adults have some account**, mostly mobile money, but only **39% have a formal one**. Farmers are reachable on their phones yet invisible to lenders, and lenders have no way to reward farming that saves water and soil. AgriPulse fixes both." |
-| **0:15–0:30** | Click **Start a lending plan** (Step 1: Understand the market) | "We trained a machine-learning model on **33,836 World Bank Findex 2025** survey respondents across Sub-Saharan Africa. Ghana's mobile money is second-highest in the region, at **78%**, but formal access lags. Across 140 countries, **mobile money spreads where bank branches are scarce**, so it's the channel for rural farmers." |
-| **0:30–0:55** | **Next: Target districts.** Point at the mini-map, then click **Add top 10** | "Then we did something no survey can: we applied the model to **every district's 2021 census population** to estimate financial access for all 272 districts. Darker green is where reachable, unbanked farmers are concentrated. One click shortlists the top 10: **79,141 farmers who own a phone but have no formal account**." |
-| **0:55–1:15** | **Tab 2 (Explore Map).** Zoom out a little, click **◎ Radius (10 km)**, then click a town | "A lender can also ask about any place. Draw a 10 km radius around a branch and AgriPulse estimates the people, farmers and unbanked farmers inside it, and which districts it covers. One click adds them to the plan." |
-| **1:15–1:40** | **Tab 1, Next: Assess farmers.** Click **Kwame**, then **Ama** | "In the field, an officer assesses each farmer. It runs **offline, on the device; nothing is sent or stored**. Kwame has no phone, so step one is getting connected. Ama farms with drip irrigation, composting and improved seed: her **sustainability score is 70**, which unlocks a **green asset loan** for a solar pump or storage. **Sustainable practice becomes the route to better credit.**" Click **Add to plan** for each. |
-| **1:40–1:55** | **Next: Lending plan** | "The plan writes itself: districts, the farmer pipeline by product, delivery channels, and a summary ready for the credit committee, which you can print or export." |
-| **1:55–2:00** | Stay on the plan | "AgriPulse: **find them, assess them, finance them sustainably.**" |
+| **0:00–0:15** | Landing page, **title** at the top | "Financial institutions decide how Africa's farmers produce and invest, but they lend without seeing either inclusion or sustainability. Our question: **who qualifies, and who farms sustainably?**" |
+| **0:15–0:35** | Scroll to **1 · The problem**: the three key numbers | "Across Sub-Saharan Africa only **34% of farmers** have a formal account, against **64%** elsewhere. Women and rural adults trail by **7.5** and **9.3 points**. And **35%** of adults were hit by severe weather, nearly double elsewhere." |
+| **0:35–0:50** | **2 · Evidence**: expand **"Reach isn't the barrier"** (Ghana is already selected in the country explorer; point at its orange dot) | "Reach isn't the problem; visibility is. Mobile money has overtaken banks in **25 of 34** countries. Ghana is **2nd** for mobile money but **11th** for formal accounts: connected, but unbanked." |
+| **0:50–1:10** | **3 · Why Ghana**: the **district map** and the **funnel** | "Ghana publishes its census by district, so we applied a model trained on **33,836** survey respondents from **34** African countries to every district. Of **3.33 million** farming adults, **1.36 million** own a phone but have no formal account: the market lenders can't see. Hover the map and it shows where they are." |
+| **1:10–1:20** | **5 · Impact**: the **sacks** graphic | "And it's not just access. Hermetic storage alone saves about **198 kg** of grain per hectare each season, and drip irrigation saves about **2.8 million litres**. Every figure is sourced." |
+| **1:20–1:35** | Click **View the application** → **Step 1 · Choose a market** (Ghana) | "Lenders start by choosing a market. Any of 140 countries loads as a live profile; Ghana is flagged **connected but unbanked**, with the lender takeaways generated from its own data." Click **Target Ghana's districts →**. |
+| **1:35–1:50** | **Step 2**: click **Add top 10** | "One click shortlists the ten strongest districts: **184,111 farmers**, of whom **79,141** own a phone but have no formal account." Click **Next**. |
+| **1:50–2:15** | **Step 3 · Assess farmers**: click **Kwame (maize)**, then **Ama (vegetables)** | "In the field, an officer assesses each farmer, offline, on the device. **Kwame** has no phone, no account and no credit history, so step one is getting connected. **Ama** uses drip irrigation, composting, improved seed and weather advice: her sustainability score is **70**, and she has an account and a repaid loan, so she qualifies for a **green asset loan**: a solar pump or drip kit." Click **Add to plan** for each. |
+| **2:15–2:30** | **Step 4 · Lending plan** | "The plan writes itself: districts, the farmer pipeline, delivery channels, and the **potential resource impact**: Ama's practices alone could save about **5.6 million litres** of water and add about **1.1 tonnes** of harvest a season. **AgriPulse: find them, assess them, finance them sustainably.**" |
 
-**If you're running short on time,** skip the Explore Map radius (0:55–1:15). The story still holds.
+**If you're running short on time,** skip Step 1 of the planner (1:20–1:35): go straight from the
+landing page's floating button to Step 2. The story still holds.
 
 ---
 
@@ -37,41 +44,61 @@ each one, and how to make sustainable farming the route to better credit.
 
 | Figure | Value | Source |
 |---|---|---|
-| Ghanaian adults with any account / a formal account | 81% / 39% | Findex 2025 |
-| Ghana's mobile money ownership (rank in Sub-Saharan Africa) | 78% (2nd of 34) | Findex 2025 |
-| Gender gap in formal accounts | 15 points (regional average 7) | Findex 2025 |
-| Farmers with a phone but no formal account, all districts | ~1.35 million | AgriPulse model |
-| Top 10 opportunity districts: farmers / reachable unbanked | 184,111 / 79,141 | AgriPulse model |
-| Top opportunity districts | Asunafo South, Dormaa West, Bodi | AgriPulse model |
-| Model accuracy on held-out Ghanaians (formal account) | AUC 0.78 | 5-fold cross-validation |
-| Model total for Ghana vs measured | 41.8% vs 38.6% | Validation |
+| Farmers with a formal account, SSA vs rest of world | 34% vs 64% | Findex 2025, notebook 00 |
+| Gender / urban–rural gap, SSA | 7.5 / 9.3 pts (4.9 / 4.4 elsewhere) | Findex 2025 |
+| Hit by severe weather, SSA vs elsewhere | 35% vs 19% | Findex 2025 |
+| Mobile money ahead of formal accounts | 25 of 34 SSA countries | Findex 2025 |
+| Ghana: mobile money / formal account | 78% (2nd of 35) / 39% (11th of 35) | Findex 2025 |
+| Ghana gender gap | 15.2 pts (3rd-largest in SSA) | Findex 2025 |
+| Ghana farming adults → own a phone → no formal account | 3.33M → 2.58M → **1.36M** | Census × model, notebooks 02–03 |
+| Top 10 districts: farmers / reachable unbanked | 184,111 / 79,141 | notebook 04 |
+| Top opportunity districts | Asunafo South, Dormaa West, Bodi | notebook 04 |
+| Hermetic storage: grain saved per ha per season | ≈198 kg | Dijkink et al. 2022; notebook 04 |
+| Drip vs furrow irrigation: water saved per ha | ≈2.8M litres | FAO; notebook 04 |
+| Model accuracy, formal account (held-out Ghanaians) | AUC 0.78 | notebook 01 |
+| Model total for Ghana vs measured | 41.8% vs 38.6% | notebook 03 |
 
 ---
 
 ## Questions judges are likely to ask
 
-**"Is the model accurate?"**
-On Ghanaians it never saw in training, it ranks who has a formal account correctly 78% of the time (AUC
-0.78). Added up across all districts, it gives 41.8% nationally against 38.6% measured by the World Bank.
+**"Which model do you use?"**
+Regularised logistic regression, for all four predictions. We trained gradient boosting as a challenger,
+but it was only to be kept if it beat logistic regression by more than 0.01 AUC on Ghanaians. It never
+did, so we kept the model we can explain and run in the browser.
 
-**"How can you estimate district-level access when the survey has no districts?"**
-We use multilevel regression and poststratification (MRP), a standard method in survey statistics. The
-model learns how access depends on age, sex, education, phone ownership, urban or rural, and farming. We
-then apply it to each district's actual census population mix.
+**"Is the model accurate?"**
+On Ghanaians it never saw in training: AUC **0.83** for any account, **0.78** for a formal account,
+**0.68** for formal borrowing (our weakest) and **0.79** for digital farm information. Added up across
+districts, the model gives 41.8% with a formal account against 38.6% measured by the World Bank.
+
+**"How can you estimate districts when the survey has no districts?"**
+Multilevel regression and poststratification (MRP), a standard method in survey statistics. The model
+learns how access depends on age, sex, education, phone ownership, urban or rural, and farming. We then
+apply it to each district's actual census population mix (18,876 census cells).
 
 **"Where does the sustainability score come from?"**
 It's a **set of lending rules we designed**, not a trained model. No public dataset scores farm practices
-for credit. Lenders can configure the points. The next step is to calibrate it on real repayment data from
-a partner lender. Be upfront about this; judges respect it.
+for credit (we checked the Findex codebook). Lenders can configure the points. The *impact* figures behind
+each practice are published evidence (FAO, World Bank, Nature Food, Science). Be upfront about this;
+judges respect it.
+
+**"Does a high score mean a green loan?"**
+Only together with an account and a repayment record. A farmer can reach 50 points and still be told
+what's missing first, as the app shows.
 
 **"Is it causal?"**
 No. The drivers are associations. Their value is in targeting outreach, not in claiming cause.
 
 **"How does it scale?"**
-- **Other countries:** the model already covers 34 Sub-Saharan African countries. Adding a country needs
-  only its census tables.
+- **Other countries:** the models already cover 34 Sub-Saharan African countries, and Step 1 profiles 140.
+  District targeting needs only a country's census cross-tabs.
 - **Low connectivity:** the app works offline and runs on the device, which suits rural field agents.
-- **Hosting:** it can run with no backend at all.
+- **Hosting:** it runs with no backend at all.
+
+**"Can we check your numbers?"**
+Yes. Every figure is reproducible in our Jupyter notebooks (linked on the landing page), and
+`server/ml/output/lineage.json` records which notebook produced each file the app reads.
 
 **"What about privacy?"**
 Farmer assessments stay in the officer's browser. Raw survey microdata is never published; only
@@ -81,7 +108,11 @@ aggregated figures ship with the app.
 
 ## If something goes wrong
 
+- **The page looks old or shows "This route could not load":** hard refresh (**Ctrl+F5**). The app also
+  reloads itself once if a new version was published while the tab was open.
 - **The map is blank:** refresh once (the basemap is still loading). Otherwise switch to the Lending
   Planner, which doesn't need the basemap.
+- **Steps 2–4 are locked:** Step 1 has a country other than Ghana selected. Choose **Ghana**, or click
+  **Continue with Ghana**.
 - **A panel shows "No data":** use a district from the top-10 list (for example Asunafo South).
 - **Live site down:** run locally with `npm run build:static && npx vite preview` and open the printed URL.

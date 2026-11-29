@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import SEARCH_INDEX from "../data/searchIndex.json";
 import CreditCheckTool from "../components/CreditCheckTool";
+import { MarketStep, PROTOTYPE } from "../components/planner/MarketStep";
 import DistrictMiniMap from "../components/DistrictMiniMap";
 import { findDistrictAt, findDistrictByName } from "../utils/districtLookup";
 import { apiUrl } from "../utils/api";
@@ -17,8 +18,8 @@ import {
 } from "../utils/lendingPlan";
 
 const STEPS = [
-  { id: "context", title: "Understand the market", question: "Where does Ghana stand, and why?" },
-  { id: "districts", title: "Target districts", question: "Which districts should we enter?" },
+  { id: "context", title: "Choose a market", question: "Which country, and what does its market look like?" },
+  { id: "districts", title: "Target districts", question: "Which of Ghana's districts should we enter?" },
   { id: "farmers", title: "Assess farmers", question: "What should we offer each farmer?" },
   { id: "plan", title: "Lending plan", question: "What do we take to the credit committee?" },
 ];
@@ -50,41 +51,6 @@ const Tile = ({ label, value, sub }) => (
     {sub && <p className="mt-0.5 text-xs text-gray-500">{sub}</p>}
   </div>
 );
-
-// ---------------------------------------------------------------- Step 1
-
-const ContextStep = ({ countries }) => {
-  if (!countries) return <p className="text-sm text-gray-500">Loading country data…</p>;
-  const g = countries.countries.find((c) => c.code === "GHA");
-  const ssa = countries.aggregates.ssa;
-  return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tile label="Formal financial account" value={pct(g.account_fin)} sub={`Sub-Saharan Africa ${pct(ssa.account_fin)}`} />
-        <Tile label="Mobile money account" value={pct(g.account_mob)} sub={`Sub-Saharan Africa ${pct(ssa.account_mob)}`} />
-        <Tile label="Farmers with a formal account" value={pct(g.farmer_account_fin)} sub={`Sub-Saharan Africa ${pct(ssa.farmer_account_fin)}`} />
-        <Tile label="Farmers paid digitally" value={pct(g.farmer_paid_digitally)} sub={`Sub-Saharan Africa ${pct(ssa.farmer_paid_digitally)}`} />
-      </div>
-      <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
-        <p className="font-semibold">The opportunity in one line</p>
-        <p className="mt-1">
-          Mobile money already reaches {pct(g.account_mob)} of Ghanaian adults, but only {pct(g.account_fin)} have a formal
-          account. A lender can reach farmers through their phones long before they ever visit a bank.
-        </p>
-        <ul className="mt-2 space-y-1 text-emerald-900">
-          <li>
-            • Across {countries.drivers.account_fin.n_countries} countries, income explains most of the difference in formal
-            access, and mobile money is more common where bank branches are scarce.
-          </li>
-          <li>• Men in Ghana are {Math.round(g.gender_gap_pp)} points more likely than women to have a formal account.</li>
-        </ul>
-      </div>
-      <Link to="/countries" className="inline-block text-sm font-semibold text-emerald-700 hover:text-emerald-900">
-        See the full country comparison →
-      </Link>
-    </div>
-  );
-};
 
 // ---------------------------------------------------------------- Step 2
 
@@ -276,28 +242,19 @@ const FarmersStep = ({ selected, farmers, onSave, onRemove }) => {
   }, [district, first]);
   const countFor = (name) => farmers.filter((f) => f.district === name).length;
   return (
-    <div className="space-y-4">
-      <div className="rounded-xl border border-gray-200 bg-white p-4">
-        <p className="text-sm text-gray-700">
-          Field officers assess each farmer they meet. Pick a shortlisted district, fill in the farmer&apos;s details, then
-          press <span className="font-semibold">Add to plan</span>. Assessments are kept only in this browser.
-        </p>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {selected.map((r) => (
-            <button
-              key={r.name}
-              type="button"
-              onClick={() => setDistrict(r.name)}
-              aria-pressed={district === r.name}
-              className={`rounded-full px-3 py-1 text-xs font-medium ${
-                district === r.name ? "bg-emerald-600 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-              }`}
-            >
-              {r.name}
-              {countFor(r.name) > 0 && <span className="ml-1 opacity-80">({countFor(r.name)})</span>}
-            </button>
-          ))}
-        </div>
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <span className="font-medium text-gray-600">District:</span>
+        {selected.map((r) => (
+          <button key={r.name} type="button" onClick={() => setDistrict(r.name)} aria-pressed={district === r.name}
+            className={`rounded-full px-2.5 py-0.5 font-medium ${
+              district === r.name ? "bg-emerald-600 text-white" : "bg-white text-gray-700 ring-1 ring-gray-200 hover:bg-gray-100"
+            }`}>
+            {r.name}
+            {countFor(r.name) > 0 && <span className="ml-1 opacity-80">({countFor(r.name)})</span>}
+          </button>
+        ))}
+        <span className="ml-auto text-[11px] text-gray-500">Saved in this browser only</span>
       </div>
 
       <CreditCheckTool initialDistrict={district} shortlist={selected.map((r) => r.name)} onSave={onSave} />
@@ -490,6 +447,13 @@ const LendingPlanner = () => {
   const [error, setError] = useState(null);
   const [shortlist, setShortlist] = useState(() => load("agripulse.shortlist"));
   const [farmers, setFarmers] = useState(() => load("agripulse.farmers"));
+  const [market, setMarket] = useState(() => {
+    try {
+      return localStorage.getItem("agripulse.market") || PROTOTYPE;
+    } catch {
+      return PROTOTYPE;
+    }
+  });
 
   useEffect(() => {
     fetch(apiUrl("/api/districts/finance"))
@@ -503,6 +467,13 @@ const LendingPlanner = () => {
   }, []);
   useEffect(() => save("agripulse.shortlist", shortlist), [shortlist]);
   useEffect(() => save("agripulse.farmers", farmers), [farmers]);
+  useEffect(() => {
+    try {
+      localStorage.setItem("agripulse.market", market);
+    } catch {
+      /* remembered for this visit only */
+    }
+  }, [market]);
 
   const byName = useMemo(() => Object.fromEntries(rows.map((r) => [r.name, r])), [rows]);
   const selected = shortlist.map((n) => byName[n]).filter(Boolean);
@@ -511,8 +482,11 @@ const LendingPlanner = () => {
   const totals = summarizePlan(selected);
 
   // What each step needs before the next makes sense.
+  const needsGhana = (i) => i >= 1 && market !== PROTOTYPE;
   const blocker =
-    STEPS[stepIndex].id === "districts" && selected.length === 0
+    STEPS[stepIndex].id === "context" && market !== PROTOTYPE
+      ? "District targeting is built for Ghana so far."
+      : STEPS[stepIndex].id === "districts" && selected.length === 0
       ? "Shortlist at least one district to continue."
       : null;
   const needsShortlist = (i) => i >= 2 && selected.length === 0;
@@ -544,7 +518,7 @@ const LendingPlanner = () => {
         <nav aria-label="Planner steps">
           <ol className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
             {STEPS.map((s, i) => {
-              const locked = needsShortlist(i);
+              const locked = needsGhana(i) || needsShortlist(i);
               const state = i === stepIndex ? "current" : i < stepIndex ? "done" : "todo";
               return (
                 <li key={s.id}>
@@ -553,7 +527,7 @@ const LendingPlanner = () => {
                     disabled={locked}
                     onClick={() => goTo(i)}
                     aria-current={state === "current" ? "step" : undefined}
-                    title={locked ? "Shortlist a district first" : undefined}
+                    title={locked ? (needsGhana(i) ? "Choose Ghana in step 1 first" : "Shortlist a district first") : undefined}
                     className={`w-full rounded-md px-3 py-2 text-left text-xs font-medium leading-tight disabled:cursor-not-allowed disabled:opacity-50 ${
                       state === "current"
                         ? "bg-emerald-600 text-white"
@@ -597,7 +571,9 @@ const LendingPlanner = () => {
                 Could not load district estimates ({error}). Is the backend running?
               </p>
             )}
-            {current.id === "context" && <ContextStep countries={countries} />}
+            {current.id === "context" && (
+              <MarketStep countries={countries} market={market} onMarket={setMarket} onContinue={() => goTo(1)} />
+            )}
             {current.id === "districts" && (
               <DistrictsStep rows={rows} byName={byName} shortlist={shortlist} toggle={toggle} addMany={addMany} />
             )}

@@ -75,10 +75,14 @@ export const explain = (target, x, model = CREDIT_MODEL) => {
 
 export const PRACTICES = [
   { id: "weather_info", label: "Uses weather or farming advice by phone/radio", points: 15, why: "Plans planting around climate risk" },
-  { id: "efficient_water", label: "Drip irrigation, rainwater harvesting or mulching", points: 20, why: "Uses less water per tonne of crop" },
-  { id: "soil_care", label: "Composting, cover crops or minimal tillage", points: 20, why: "Keeps soil fertile with fewer chemical inputs" },
-  { id: "improved_seed", label: "Certified or drought-tolerant seed", points: 15, why: "Higher yield from the same land and water" },
-  { id: "storage", label: "Hermetic bags, silos or cold storage", points: 15, why: "Cuts post-harvest losses, so less food is wasted" },
+  { id: "efficient_water", label: "Drip irrigation, rainwater harvesting or mulching", points: 20, why: "Uses less water per tonne of crop",
+    effect: "Drip uses 20–60% less water than flood irrigation", source: "MIT J-WAFS" },
+  { id: "soil_care", label: "Composting, cover crops or minimal tillage", points: 20, why: "Keeps soil fertile with fewer chemical inputs",
+    effect: "Same yield with up to half the chemical fertiliser", source: "Essel et al. 2021, KNUST/CSIR" },
+  { id: "improved_seed", label: "Certified or drought-tolerant seed", points: 15, why: "Higher yield from the same land and water",
+    effect: "About 12% more maize in drought years", source: "BASIS/MRR Innovation Lab" },
+  { id: "storage", label: "Hermetic bags, silos or cold storage", points: 15, why: "Cuts post-harvest losses, so less food is wasted",
+    effect: "Keeps about 5% more of the stored harvest", source: "APHLIS Ghana maize; Baoua et al. 2020" },
   { id: "no_burning", label: "Agroforestry or no bush burning", points: 15, why: "Protects tree cover and air quality" },
 ];
 

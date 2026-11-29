@@ -98,12 +98,13 @@ const Fieldset = ({ title, hint, children }) => (
   </fieldset>
 );
 
-const Toggle = ({ label, checked, onChange, hint }) => (
+const Toggle = ({ label, checked, onChange, hint, note }) => (
   <label className="flex cursor-pointer items-start gap-3">
     <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 h-4 w-4 accent-emerald-600" />
     <span className="text-sm text-gray-800">
       {label}
       {hint && <span className="block text-xs text-gray-500">{hint}</span>}
+      {note && <span className="block text-[11px] text-gray-500">{note}</span>}
     </span>
   </label>
 );
@@ -359,6 +360,7 @@ const CreditCheckTool = ({ initialDistrict = "", shortlist = [], onSave, stickyS
                   key={p.id}
                   label={`${p.label} (+${p.points})`}
                   hint={p.why}
+                  note={p.effect && `${p.effect} (${p.source})`}
                   checked={form.practices[p.id]}
                   onChange={(v) => setPractice(p.id, v)}
                 />
